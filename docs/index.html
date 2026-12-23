@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f5ed">
+<meta name="description" content="Отмечайте кормления питомца и проверяйте, когда пора давать следующую порцию.">
+<title>Три миски — кормления на сегодня</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f5ed;color:#173e35;font:16px/1.45 system-ui,sans-serif}
+main{width:min(92%,480px);margin:auto;padding:clamp(26px,7vh,72px) 0}
+header,li,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:32px;letter-spacing:-.055em;margin:0}
+section{background:#174d40;color:white;padding:24px;border-radius:26px;margin:22px 0}
+h2{font-size:27px;line-height:1.15;letter-spacing:-.035em;margin:12px 0 8px}
+p,ul{margin:0;padding:0}
+section p{color:#dcf4e8}
+ul{list-style:none}
+li[aria-current] b{color:#116646}
+li[aria-current] svg{outline:2px solid #237455;outline-offset:2px}
+li{padding:18px 4px;border-bottom:1px solid #d5dbd1;flex-wrap:wrap}
+svg{width:48px;height:48px;background:#ebe8dc;border-radius:16px;padding:7px}
+.done svg{background:#d3ebd8}
+.info{flex:1;min-width:115px}
+b,small{display:block}
+small,footer,header time{font-size:14px;color:#486058}
+button{font:600 15px system-ui;border:0;border-radius:16px;min-height:46px;padding:10px 14px;color:#164537;background:#e0e9dd;cursor:pointer}
+button:hover{filter:brightness(.94)}
+button:focus-visible{outline:3px solid #b34c14;outline-offset:3px}
+section button{width:100%;background:#def6a5;margin-top:20px;font-size:17px;min-height:52px}
+footer{margin:22px 4px}
+[role=alert]{color:#952e12}
+main{padding:clamp(20px,5vh,56px) 0}
+h1{display:flex;align-items:center;gap:10px}
+h1 svg{background:#def6a5;border-radius:50%;width:42px;height:42px}
+.lead{color:#39564c;margin:12px 0;text-wrap:pretty}
+section{margin:18px 0 14px;box-shadow:0 8px 22px #173e3512}
+#count{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:#e1f6ec}
+#count:after{content:"";width:81px;height:7px;border-radius:8px;background:linear-gradient(to right,#def6a5 var(--progress),#ffffff40 var(--progress));mask:repeating-linear-gradient(90deg,black 0 24px,transparent 24px 28px)}
+ul{padding:0 16px;background:#fffefa;border-radius:24px;border:1px solid #e6e6db}
+li{padding:16px 0}
+li:last-child{border:0}
+footer{display:block;margin:16px 4px;text-wrap:pretty}
+button{touch-action:manipulation}
+section button:focus-visible{outline-color:white}
+@media(max-width:370px){li{gap:6px}ul{padding:0 10px}svg{width:36px;height:36px}button{padding:8px;font-size:14px}h1{font-size:26px}section{padding:18px}b{font-size:15px}}
+</style>
+<main>
+<header><h1><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M4 16 5 3l8 6h6l8-6 1 13c3 16-27 16-24 0Z"/><g fill="#def6a5"><circle cx="11" cy="16" r="1.6"/><circle cx="21" cy="16" r="1.6"/><path d="M13 19h6l-3 3z"/></g></svg>Три миски</h1><time></time></header>
+<p class="lead">Сразу видно, какие кормления уже отмечены и когда следующая порция.</p>
+<p role="alert"></p>
+<section><div role="status" aria-atomic="true"><div id="count"></div><h2></h2><p></p></div>
+<button id="primary"></button></section>
+<ul aria-label="Расписание кормлений"></ul>
+<footer>Ставьте отметку после кормления. Если её нет, сначала проверьте, давали ли вы еду.<br>Отметки хранятся только в этом браузере.</footer>
+
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const meals=['Завтрак','Обед','Ужин'], hours=[8,14,19];
+const pad=n=>String(n).padStart(2,'0'), plan=i=>pad(hours[i])+':00';
+const key='tri-miski.v1';
+let day='',marks=[],period,available=true;
+function load(now){
+ try{
+  const raw=localStorage.getItem(key);
+  if(raw===null)return;
+  const data=JSON.parse(raw);
+  if(typeof data?.day!=='string'||!Number.isFinite(Date.parse(data.day)))throw Error();
+  if(data?.day===day){
+   if(!Array.isArray(data.marks)||data.marks.length!==3)throw Error();
+   marks=data.marks.map((x,j)=>{
+    if(x===null)return null;
+    if(
+    typeof x==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x)&&
+    x>=plan(j)&&x<=pad(now.getHours())+':'+pad(now.getMinutes()))return x;
+    $('[role=alert]').textContent='Часть отметок некорректна. Проверьте кормления перед новой записью.';
+    return null;
+   });
+  }
+ }catch{
+  $('[role=alert]').textContent='Не удалось прочитать отметки. Проверьте кормления перед новой записью.';
+ }
+}
+function warning(){
+ available=false;
+ $('[role=alert]').textContent='Не удалось сохранить или прочитать данные. Изменения видны только до закрытия или обновления страницы.';
+}
+function refresh(force=false){
+ const now=new Date(), date=now.toDateString(), i=hours.filter(h=>h<=now.getHours()).length-1;
+ if(!force&&date===day&&i===period)return;
+ if(date!==day){day=date;marks=[null,null,null];load(now)}
+ period=i;
+ $('time').textContent=now.toLocaleDateString('ru',{day:'numeric',month:'long'});
+ const total=marks.filter(Boolean).length, next=hours.findIndex((h,j)=>j>i&&!marks[j]);
+ const active=i>=0&&!marks[i];
+ $('#count').style.setProperty('--progress',total*100/3+'%');
+ $('#count').textContent='Сегодня '+total+' из 3';
+ $('h2').textContent=total===3?'На сегодня всё':i<0?'Завтрак в 08:00':active?meals[i]+' в '+plan(i)+' · нет отметки':meals[i]+' отмечен в '+marks[i];
+ $('section p').textContent=active?(i<2?'Далее — '+meals[i+1].toLowerCase()+' в '+plan(i+1):'Далее — завтрак завтра в 08:00'):i<0?'Первое кормление сегодня':next>=0?'Следующее кормление в '+plan(next):'Завтрак завтра в 08:00';
+ const btn=$('#primary');
+ btn.hidden=!active;
+ btn.textContent=active?'Отметить '+meals[i].toLowerCase():'';
+ btn.onclick=active?()=>change(i,false,date):null;
+ $('ul').replaceChildren();
+ meals.forEach((name,j)=>{
+  const row=document.createElement('li');
+  row.className=marks[j]?'done':'';
+  if(j===i)row.setAttribute('aria-current','time');
+  row.innerHTML='<svg aria-hidden="true" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20h32l-5 12H9Z"/>'+(marks[j]?'<path d="m13 10 5 5 10-10"/>':'<path d="M9 20a11 8 0 0 1 22 0"/>')+'</svg><div class="info"><b>'+name+' · '+plan(j)+'</b><small>'+(marks[j]?'Отмечено в '+marks[j]:j>i?'По плану':'Нет отметки')+'</small></div>';
+  if(marks[j]||j<i){
+   const b=document.createElement('button'),undo=!!marks[j];
+   b.textContent=undo?'Отменить':'Отметить';
+   b.setAttribute('aria-label',b.textContent+' '+name.toLowerCase());
+   b.onclick=()=>change(j,undo,date);
+   row.append(b);
+  }
+  $('ul').append(row);
+ });
+}
+function change(j,undo,date){
+ const now=new Date();
+ if(date!==now.toDateString()||!!marks[j]!==undo||now.getHours()<hours[j])return refresh(true);
+ marks[j]=undo?null:pad(now.getHours())+':'+pad(now.getMinutes());
+ if(available)try{
+  localStorage.setItem(key,JSON.stringify({day,marks}));
+  $('[role=alert]').textContent='';
+ }catch{warning()}
+ refresh(true);
+ const target=$('ul').children[j].querySelector('button')||$('#primary');
+ target.focus({preventScroll:true});
+}
+window.addEventListener('storage',e=>{
+ if(available&&(e.key===key||e.key===null)){day='';refresh(true)}
+});
+refresh();
+setInterval(()=>refresh(),1000);
+document.addEventListener('visibilitychange',()=>refresh());
+</script>
+</html>

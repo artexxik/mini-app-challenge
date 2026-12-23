@@ -1,140 +1,675 @@
 <!doctype html>
 <html lang="ru">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f7f5ed">
-<meta name="description" content="Отмечайте кормления питомца и проверяйте, когда пора давать следующую порцию.">
-<title>Три миски — кормления на сегодня</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Три миски — дневник кормлений питомца. Отмечайте порции, тип корма и вес. Сравнивайте кормления по дням.">
+<title>Три миски — дневник кормлений</title>
 <style>
+:root{color-scheme:light;--ink:#19191b;--muted:#67676e;--edge:#e9e9ed;--milk:#f5f5f7;--lemon:#ffedbd;--blue:#d7e2fc;--mint:#d9f0e6;--lilac:#e9e1fb;--red:#ad272b;--pad:clamp(18px,5.2vw,28px);font:16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:#e0e6f8}
 *{box-sizing:border-box}
-body{margin:0;background:#f7f5ed;color:#173e35;font:16px/1.45 system-ui,sans-serif}
-main{width:min(92%,480px);margin:auto;padding:clamp(26px,7vh,72px) 0}
-header,li,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
-h1{font-size:32px;letter-spacing:-.055em;margin:0}
-section{background:#174d40;color:white;padding:24px;border-radius:26px;margin:22px 0}
-h2{font-size:27px;line-height:1.15;letter-spacing:-.035em;margin:12px 0 8px}
-p,ul{margin:0;padding:0}
-section p{color:#dcf4e8}
+body,h1,h2,p,ul,fieldset,legend{margin:0;padding:0}
+body{min-height:100svh;display:grid;place-items:center;padding:clamp(18px,4vh,48px) 0;-webkit-font-smoothing:antialiased}
+button,input,select{color:inherit;font:inherit;letter-spacing:inherit}
+button,select{cursor:pointer;touch-action:manipulation}
+button{background:transparent;border:0;padding:0;font-weight:500}
+button:disabled,option:disabled{cursor:default}
+button:active:not(:disabled){opacity:.72}
+:focus-visible{outline:3px solid #4157bd;outline-offset:3px}
+::selection{background:#bacbff;color:#161616}
+[hidden]{display:none!important}
+i{font-style:normal}
+svg{width:22px;height:22px;fill:currentColor;display:block;flex:none}
+h1,h2,.num,.date-title,.brand{font-weight:500;letter-spacing:-.045em;line-height:1.1}
+h2{font-size:23px}
+main,dialog{background:white;border-radius:38px;width:min(100%,500px);letter-spacing:-.02em}
+main{padding:26px var(--pad) 22px;box-shadow:0 20px 66px #27387212}
+.row,header,.brand,.pill,.round,.meal,.circle,.day-button,.history-entry,.action,.tag,.date-button{display:flex;align-items:center}
+.row,header,.history-entry{justify-content:space-between;gap:10px}
+.brand{font-size:21px;font-weight:680;gap:8px}
+.brand svg{width:32px;height:32px}
+.pill,.round{border:1px solid #dedee2;min-height:42px;justify-content:center;border-radius:100px;gap:7px;font-size:14px;letter-spacing:-.02em}
+.pill{padding:0 15px}
+.pill svg{width:19px;height:19px}
+.round{width:42px;flex:none}
+.round svg{width:19px;height:19px}
+.round:disabled{color:#b6b6be;border-color:#efeff1}
+.date-head{margin:28px 0 16px}
+.date-title{font-size:clamp(34px,9.7vw,46px);font-weight:450;line-height:1.14}
+#subdate{font-size:15px;color:var(--muted);margin-top:4px}
+.nav{display:flex;align-items:center;gap:7px}
+#today{font-size:14px;text-decoration:underline;text-underline-offset:4px;padding:10px 2px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0 -3px 20px}
+.day-button{flex-direction:column;justify-content:center;gap:3px;border-radius:28px;min-height:68px;position:relative;line-height:1.2;font-size:17px;letter-spacing:-.03em;padding-bottom:6px}
+.day-button small{font-size:12px;color:var(--muted);font-weight:450}
+.day-button:disabled,.day-button:disabled small{color:#a2a2aa}
+.day-button[aria-pressed=true],.primary,.dark{background:var(--ink);color:white}
+.day-button[aria-pressed=true] small{color:#e4e4ec}
+.dots{display:flex;gap:3px;position:absolute;bottom:7px}
+.dots i{width:4px;height:4px;border-radius:50%;background:currentColor}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{border-radius:26px;background:var(--lemon);padding:17px 18px 18px;min-width:0;display:flex;flex-direction:column}
+.stat+ .stat{background:var(--blue)}
+.tag{gap:8px;font-size:15px;font-weight:500;letter-spacing:-.03em}
+.circle{background:var(--ink);color:white;border-radius:50%;width:33px;height:33px;justify-content:center;flex:none}
+.circle svg{width:19px;height:19px}
+.num{font-size:clamp(45px,12vw,57px);margin-top:26px;line-height:1;font-weight:450;white-space:nowrap;letter-spacing:-.06em}
+.num span{margin-left:.1em;font-size:.52em;letter-spacing:-.04em;color:#44434b}
+.num.compact{font-size:clamp(34px,9vw,44px)}
+.num.long{font-size:clamp(24px,6vw,32px);white-space:normal;overflow-wrap:anywhere}
+.stat-note{font-size:13px;letter-spacing:-.01em;margin-top:10px;line-height:1.25;color:#44434b}
+.stat-note:empty{display:none}
+#plan{margin:26px 0 5px}
+#next{font-size:13px;color:#53535b;letter-spacing:-.015em}
 ul{list-style:none}
-li[aria-current] b{color:#116646}
-li[aria-current] svg{outline:2px solid #237455;outline-offset:2px}
-li{padding:18px 4px;border-bottom:1px solid #d5dbd1;flex-wrap:wrap}
-svg{width:48px;height:48px;background:#ebe8dc;border-radius:16px;padding:7px}
-.done svg{background:#d3ebd8}
-.info{flex:1;min-width:115px}
-b,small{display:block}
-small,footer,header time{font-size:14px;color:#486058}
-button{font:600 15px system-ui;border:0;border-radius:16px;min-height:46px;padding:10px 14px;color:#164537;background:#e0e9dd;cursor:pointer}
-button:hover{filter:brightness(.94)}
-button:focus-visible{outline:3px solid #b34c14;outline-offset:3px}
-section button{width:100%;background:#def6a5;margin-top:20px;font-size:17px;min-height:52px}
-footer{margin:22px 4px}
-[role=alert]{color:#952e12}
-main{padding:clamp(20px,5vh,56px) 0}
-h1{display:flex;align-items:center;gap:10px}
-h1 svg{background:#def6a5;border-radius:50%;width:42px;height:42px}
-.lead{color:#39564c;margin:12px 0;text-wrap:pretty}
-section{margin:18px 0 14px;box-shadow:0 8px 22px #173e3512}
-#count{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:#e1f6ec}
-#count:after{content:"";width:81px;height:7px;border-radius:8px;background:linear-gradient(to right,#def6a5 var(--progress),#ffffff40 var(--progress));mask:repeating-linear-gradient(90deg,black 0 24px,transparent 24px 28px)}
-ul{padding:0 16px;background:#fffefa;border-radius:24px;border:1px solid #e6e6db}
-li{padding:16px 0}
-li:last-child{border:0}
-footer{display:block;margin:16px 4px;text-wrap:pretty}
-button{touch-action:manipulation}
-section button:focus-visible{outline-color:white}
-@media(max-width:370px){li{gap:6px}ul{padding:0 10px}svg{width:36px;height:36px}button{padding:8px;font-size:14px}h1{font-size:26px}section{padding:18px}b{font-size:15px}}
+li+li{border-top:1px solid var(--edge)}
+.meal{width:100%;text-align:left;gap:13px;padding:13px 0;min-height:76px}
+.meal-icon{border-radius:17px;width:48px;height:48px;display:grid;place-items:center;background:var(--lemon);flex:none}
+.meal-icon svg{width:26px;height:26px}
+.lunch{background:var(--mint)}
+.dinner{background:var(--lilac)}
+.extra{background:#ffe0d4}
+.meal-info{flex:1;min-width:0}
+.meal b,.history-entry b{font-weight:550;letter-spacing:-.03em;font-size:18px;display:block}
+.meal small,.history-entry small{font-size:14px;display:block;font-weight:400;color:var(--muted);margin-top:3px;letter-spacing:-.015em}
+.meal .round{width:38px;min-height:38px}
+.meal .dark{border:0}
+.meal:disabled .round{border:0;color:#85858c}
+.meal:disabled .round svg{width:21px;height:21px}
+.weight{font-weight:550;font-size:17px;letter-spacing:-.03em;white-space:nowrap}
+.meal .arrow,.history-entry .arrow{width:16px;height:16px;color:var(--muted)}
+.action{border-radius:50px;width:100%;justify-content:center;min-height:56px;font-weight:550;font-size:17px;gap:10px;letter-spacing:-.025em}
+#add{margin-top:16px}
+footer{text-align:center;color:var(--muted);font-size:13px;margin:14px auto 0;text-wrap:balance}
+[role=alert]:not(:empty){padding:12px 14px;background:#fff1ec;color:#922918;font-size:14px;margin:12px 0;border-radius:16px}
+dialog{border:0;padding:0;color:inherit;width:min(94%,464px);border-radius:30px;max-height:93dvh;overscroll-behavior:contain}
+dialog::backdrop{background:#191a2460;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+body:has(dialog[open]){overflow:hidden}
+.sheet{padding:24px}
+.sheet h2{font-size:27px}
+.close{background:var(--milk);border:0}
+.sheet-date{color:var(--muted);font-size:14px;margin:2px 0 22px}
+.settings{display:grid;grid-template-columns:1.2fr 1fr;gap:12px}
+label,legend{font-size:15px;font-weight:520}
+input,select{min-width:0;width:100%;font-size:17px;font-weight:450;background:var(--milk);border:0;border-radius:16px;min-height:51px;padding:0 14px;margin:8px 0 0}
+select{-webkit-appearance:none;appearance:none;padding-right:32px}
+.select{display:block;position:relative}
+.select svg{position:absolute;right:12px;width:16px;top:calc(50% - 7px);pointer-events:none}
+fieldset{border:0;min-width:0;margin:22px 0}
+.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:9px}
+.types label{position:relative;cursor:pointer;min-width:0}
+.types input{position:absolute;opacity:0;margin:0;inset:0;height:100%;cursor:pointer}
+.types span{display:flex;flex-direction:column;align-items:center;gap:8px;padding:15px 0;border-radius:18px;border:2px solid transparent;font-size:clamp(12px,3.5vw,14px);background:var(--milk)}
+.types svg{width:26px;height:26px}
+.types input:checked+span{border-color:var(--ink);background:var(--tone)}
+.types input:focus-visible+span{outline:3px solid #4157bd;outline-offset:2px}
+.quantity{display:flex;align-items:center;gap:12px;margin:8px 0 22px;background:var(--milk);border-radius:22px;padding:10px}
+.quantity .round{background:white;border:0;width:46px;min-height:46px}
+.quantity input{margin:0;padding:0;text-align:center;font-size:32px;letter-spacing:-.04em;border-radius:6px}
+#delete{margin-top:8px;color:var(--red);font-size:15px;min-height:44px}
+#confirm{padding-top:12px}
+#confirm p{text-align:center;margin:0 0 14px}
+#confirm button{min-height:48px;background:var(--milk);flex:1}
+#confirm #remove{color:white;background:var(--red)}
+#month{font-size:20px;font-weight:520;letter-spacing:-.035em}
+.month-bar{margin:22px 0 12px}
+#monthly{max-height:55dvh;overflow-y:auto;overscroll-behavior:contain}
+.history-entry{width:100%;padding:12px 3px;text-align:left;min-height:66px}
+.history-entry b{font-size:16px}
+.history-entry .weight{margin-left:auto}
+.history-entry small{font-size:13px}
+.history-entry[aria-current]{background:#f0f3ff}
+#historyToday{background:var(--milk);margin-top:14px;min-height:48px;font-size:16px}
+@media(hover:hover){
+ .week button[aria-pressed=false]:not(:disabled):hover,.round:not(.dark):enabled:hover,.pill:hover,.history-entry:hover{background:#eeeef3}
+ .primary:hover,.meal:hover:not(:disabled) .dark{background:#38383c}
+ .meal:hover:not(:disabled) .round:not(.dark){background:var(--ink);color:white}
+ .meal:hover .arrow{color:black}
+}
+@media(max-width:550px){
+ :root{background:white}
+ body{display:block;padding:0}
+ main{box-shadow:none;margin:auto;padding-top:max(18px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom));border-radius:0}
+ .date-head{margin:23px 0 14px}
+ .stat{padding:14px;border-radius:23px}
+ .num{margin-top:22px}
+ .tag{font-size:14px;gap:7px}
+ .circle{width:30px;height:30px}
+ .circle svg{width:18px;height:18px}
+ .meal{gap:11px}
+ dialog{margin:auto auto 0;width:100%;max-width:100%;max-height:96dvh;border-radius:28px 28px 0 0}
+ .sheet{padding:20px var(--pad) max(22px,env(safe-area-inset-bottom))}
+}
+@media(max-width:370px){
+ .date-title{font-size:30px}
+ .date-head{gap:5px}
+ .nav{gap:4px}
+ .round{width:38px;min-height:38px}
+ .week{gap:1px}
+ .stat{padding:12px}
+ .tag{font-size:13px;gap:5px}
+ .meal{gap:8px}
+ .meal-info small{font-size:13px}
+ .meal-icon{width:42px;height:42px;border-radius:15px}
+ .meal b,.weight{font-size:16px}
+ .summary,.settings{gap:7px}
+ .types{gap:4px}
+ .types span{letter-spacing:-.045em}
+ .settings input,.settings select{font-size:16px;padding-left:9px}
+}
+@media(max-height:750px){
+ .week{margin-bottom:12px}
+ .date-head{margin:14px 0 8px}
+ .day-button{min-height:60px}
+ .num{margin-top:14px}
+ .meal{min-height:65px;padding:9px 0}
+ #plan{margin-top:18px}
+ #add{margin-top:10px}
+}
+#details{text-align:left}
+.jump{margin-left:auto;display:grid;place-items:center}
+.jump svg{width:18px;height:18px}
+#details:hover .jump{color:#2c4293}
+#byFood .meal-info{margin-right:auto}
+#sum{border-top:1px solid var(--edge);padding-top:20px;font-size:20px;font-weight:550}
+#unknown:not(:empty){margin-top:14px;font-size:14px;color:var(--muted)}
+#monthly .history-entry>svg,.meal .arrow svg{width:16px;height:16px}
+.history-entry[aria-current]{border-radius:14px}
+.history-entry{padding-inline:8px}
+#subdate{line-height:1.35}
+#next{white-space:nowrap}
+#date.past{font-size:clamp(25px,7.6vw,35px)}
+@media(max-width:390px){
+ .stat{padding:13px}
+ #details .tag{gap:5px}
+ .jump svg{width:16px;height:16px}
+}
+@media(max-width:365px){
+ .tag{font-size:12px}
+ #details .tag{gap:3px}
+ #details .tag .circle{width:22px;height:22px}
+ #details .tag .circle svg{width:14px;height:14px}
+ .circle{width:26px;height:26px}
+ .circle svg{height:16px;width:16px}
+ .stat{padding:10px}
+ .types span{font-size:12px}
+ .jump svg{width:13px;height:13px}
+ .num{font-size:38px}
+ .date-head .nav{gap:3px}
+ #subdate{font-size:13px}
+ .date-head .round{width:36px;min-height:36px}
+}
 </style>
-<main>
-<header><h1><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M4 16 5 3l8 6h6l8-6 1 13c3 16-27 16-24 0Z"/><g fill="#def6a5"><circle cx="11" cy="16" r="1.6"/><circle cx="21" cy="16" r="1.6"/><path d="M13 19h6l-3 3z"/></g></svg>Три миски</h1><time></time></header>
-<p class="lead">Сразу видно, какие кормления уже отмечены и когда следующая порция.</p>
-<p role="alert"></p>
-<section><div role="status" aria-atomic="true"><div id="count"></div><h2></h2><p></p></div>
-<button id="primary"></button></section>
-<ul aria-label="Расписание кормлений"></ul>
-<footer>Ставьте отметку после кормления. Если её нет, сначала проверьте, давали ли вы еду.<br>Отметки хранятся только в этом браузере.</footer>
+</head>
+<body>
+<!-- MIT License
 
+Copyright (c) 2023 Phosphor Icons
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE. -->
+<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-arrow-up-right" viewBox="0 0 256 256"><path d="M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z"/></symbol>
+<symbol id="i-bowl-food" viewBox="0 0 256 256"><path d="M224,104h-8.37a88,88,0,0,0-175.26,0H32a8,8,0,0,0-8,8,104.35,104.35,0,0,0,56,92.28V208a16,16,0,0,0,16,16h64a16,16,0,0,0,16-16v-3.72A104.35,104.35,0,0,0,232,112,8,8,0,0,0,224,104Zm-24.46,0H148.12a71.84,71.84,0,0,1,41.27-29.57A71.45,71.45,0,0,1,199.54,104ZM173.48,56.23q2.75,2.25,5.27,4.75a87.92,87.92,0,0,0-49.15,43H100.1A72.26,72.26,0,0,1,168,56C169.83,56,171.66,56.09,173.48,56.23ZM128,40a71.87,71.87,0,0,1,19,2.57A88.36,88.36,0,0,0,83.33,104H56.46A72.08,72.08,0,0,1,128,40Zm36.66,152A8,8,0,0,0,160,199.3V208H96v-8.7A8,8,0,0,0,91.34,192a88.29,88.29,0,0,1-51-72H215.63A88.29,88.29,0,0,1,164.66,192Z"/></symbol>
+<symbol id="i-scales" viewBox="0 0 256 256"><path d="M239.43,133l-32-80h0a8,8,0,0,0-9.16-4.84L136,62V40a8,8,0,0,0-16,0V65.58L54.26,80.19A8,8,0,0,0,48.57,85h0v.06L16.57,165a7.92,7.92,0,0,0-.57,3c0,23.31,24.54,32,40,32s40-8.69,40-32a7.92,7.92,0,0,0-.57-3L66.92,93.77,120,82V208H104a8,8,0,0,0,0,16h48a8,8,0,0,0,0-16H136V78.42L187,67.1,160.57,133a7.92,7.92,0,0,0-.57,3c0,23.31,24.54,32,40,32s40-8.69,40-32A7.92,7.92,0,0,0,239.43,133ZM56,184c-7.53,0-22.76-3.61-23.93-14.64L56,109.54l23.93,59.82C78.76,180.39,63.53,184,56,184Zm144-32c-7.53,0-22.76-3.61-23.93-14.64L200,77.54l23.93,59.82C222.76,148.39,207.53,152,200,152Z"/></symbol>
+<symbol id="i-sun-horizon" viewBox="0 0 256 256"><path d="M240,152H199.55a73.54,73.54,0,0,0,.45-8,72,72,0,0,0-144,0,73.54,73.54,0,0,0,.45,8H16a8,8,0,0,0,0,16H240a8,8,0,0,0,0-16ZM72,144a56,56,0,1,1,111.41,8H72.59A56.13,56.13,0,0,1,72,144Zm144,56a8,8,0,0,1-8,8H48a8,8,0,0,1,0-16H208A8,8,0,0,1,216,200ZM72.84,43.58a8,8,0,0,1,14.32-7.16l8,16a8,8,0,0,1-14.32,7.16Zm-56,48.84a8,8,0,0,1,10.74-3.57l16,8a8,8,0,0,1-7.16,14.31l-16-8A8,8,0,0,1,16.84,92.42Zm192,15.16a8,8,0,0,1,3.58-10.73l16-8a8,8,0,1,1,7.16,14.31l-16,8a8,8,0,0,1-10.74-3.58Zm-48-55.16,8-16a8,8,0,0,1,14.32,7.16l-8,16a8,8,0,1,1-14.32-7.16Z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 256 256"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></symbol>
+<symbol id="i-moon-stars" viewBox="0 0 256 256"><path d="M240,96a8,8,0,0,1-8,8H216v16a8,8,0,0,1-16,0V104H184a8,8,0,0,1,0-16h16V72a8,8,0,0,1,16,0V88h16A8,8,0,0,1,240,96ZM144,56h8v8a8,8,0,0,0,16,0V56h8a8,8,0,0,0,0-16h-8V32a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16Zm72.77,97a8,8,0,0,1,1.43,8A96,96,0,1,1,95.07,37.8a8,8,0,0,1,10.6,9.06A88.07,88.07,0,0,0,209.14,150.33,8,8,0,0,1,216.77,153Zm-19.39,14.88c-1.79.09-3.59.14-5.38.14A104.11,104.11,0,0,1,88,64c0-1.79,0-3.59.14-5.38A80,80,0,1,0,197.38,167.86Z"/></symbol>
+<symbol id="i-cookie" viewBox="0 0 256 256"><path d="M164.49,163.51a12,12,0,1,1-17,0A12,12,0,0,1,164.49,163.51Zm-81-8a12,12,0,1,0,17,0A12,12,0,0,0,83.51,155.51Zm9-39a12,12,0,1,0-17,0A12,12,0,0,0,92.49,116.49Zm48-1a12,12,0,1,0,0,17A12,12,0,0,0,140.49,115.51ZM232,128A104,104,0,1,1,128,24a8,8,0,0,1,8,8,40,40,0,0,0,40,40,8,8,0,0,1,8,8,40,40,0,0,0,40,40A8,8,0,0,1,232,128Zm-16.31,7.39A56.13,56.13,0,0,1,168.5,87.5a56.13,56.13,0,0,1-47.89-47.19,88,88,0,1,0,95.08,95.08Z"/></symbol>
+<symbol id="i-caret-right" viewBox="0 0 256 256"><path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/></symbol>
+<symbol id="i-caret-left" viewBox="0 0 256 256"><path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/></symbol>
+<symbol id="i-caret-down" viewBox="0 0 256 256"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm64-88a8,8,0,0,1-8,8H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48A8,8,0,0,1,192,128Z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></symbol>
+<symbol id="i-trash" viewBox="0 0 256 256"><path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z"/></symbol>
+<symbol id="i-x" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></symbol>
+<symbol id="i-clock-counter-clockwise" viewBox="0 0 256 256"><path d="M136,80v43.47l36.12,21.67a8,8,0,0,1-8.24,13.72l-40-24A8,8,0,0,1,120,128V80a8,8,0,0,1,16,0Zm-8-48A95.44,95.44,0,0,0,60.08,60.15C52.81,67.51,46.35,74.59,40,82V64a8,8,0,0,0-16,0v40a8,8,0,0,0,8,8H72a8,8,0,0,0,0-16H49c7.15-8.42,14.27-16.35,22.39-24.57a80,80,0,1,1,1.66,114.75,8,8,0,1,0-11,11.64A96,96,0,1,0,128,32Z"/></symbol>
+<symbol id="i-minus" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z"/></symbol>
+<symbol id="i-drop" viewBox="0 0 256 256"><path d="M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75ZM128,216a72.08,72.08,0,0,1-72-72c0-57.23,55.47-105,72-118,16.53,13,72,60.75,72,118A72.08,72.08,0,0,1,128,216Zm55.89-62.66a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z"/></symbol>
+<symbol id="i-grains" viewBox="0 0 256 256"><path d="M208,56a87.53,87.53,0,0,0-31.85,6c-14.32-29.7-43.25-44.46-44.57-45.12a8,8,0,0,0-7.16,0c-1.33.66-30.25,15.42-44.57,45.12A87.53,87.53,0,0,0,48,56a8,8,0,0,0-8,8v80a88,88,0,0,0,176,0V64A8,8,0,0,0,208,56ZM120,215.56A72.1,72.1,0,0,1,56,144V128.44A72.1,72.1,0,0,1,120,200Zm0-66.1a88,88,0,0,0-64-37.09V72.44A72.1,72.1,0,0,1,120,144ZM94.15,69.11c9.22-19.21,26.41-31.33,33.85-35.9,7.44,4.58,24.63,16.7,33.84,35.9A88.61,88.61,0,0,0,128,107.36,88.57,88.57,0,0,0,94.15,69.11ZM200,144a72.1,72.1,0,0,1-64,71.56V200a72.1,72.1,0,0,1,64-71.56Zm0-31.63a88,88,0,0,0-64,37.09V144a72.1,72.1,0,0,1,64-71.56Z"/></symbol>
+<symbol id="i-leaf" viewBox="0 0 256 256"><path d="M223.45,40.07a8,8,0,0,0-7.52-7.52C139.8,28.08,78.82,51,52.82,94a87.09,87.09,0,0,0-12.76,49c.57,15.92,5.21,32,13.79,47.85l-19.51,19.5a8,8,0,0,0,11.32,11.32l19.5-19.51C81,210.73,97.09,215.37,113,215.94q1.67.06,3.33.06A86.93,86.93,0,0,0,162,203.18C205,177.18,227.93,116.21,223.45,40.07ZM153.75,189.5c-22.75,13.78-49.68,14-76.71.77l88.63-88.62a8,8,0,0,0-11.32-11.32L65.73,179c-13.19-27-13-54,.77-76.71,22.09-36.47,74.6-56.44,141.31-54.06C210.2,114.89,190.22,167.41,153.75,189.5Z"/></symbol>
+</svg>
+<main>
+<header>
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M4 16 5 3l8 6h6l8-6 1 13c3 16-27 16-24 0Z"/><g fill="#fff"><circle cx="11" cy="16" r="1.6"/><circle cx="21" cy="16" r="1.6"/><path d="M13 19h6l-3 3z"/></g></svg>Три миски</div>
+  <button class="pill" id="history" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-clock-counter-clockwise"/></svg> История</button>
+</header>
+<p role="alert" id="notice"></p>
+<div class="row date-head">
+  <div><h1 class="date-title" id="date"></h1><p id="subdate"></p></div>
+  <div class="nav">
+    <button id="today" hidden>Сегодня</button>
+    <button class="round" id="prev" aria-label="Предыдущий день"><svg aria-hidden="true"><use href="#i-caret-left"/></svg></button>
+    <button class="round" id="nextDay" aria-label="Следующий день"><svg aria-hidden="true"><use href="#i-caret-right"/></svg></button>
+  </div>
+</div>
+<nav class="week" aria-label="Дни недели"></nav>
+<div aria-live="polite" aria-atomic="true" class="summary">
+  <div class="stat"><div class="tag"><i class="circle"><svg aria-hidden="true"><use href="#i-bowl-food"/></svg></i>Кормления</div><div class="num" id="count"></div><div class="stat-note" id="countNote"></div></div>
+  <button class="stat" id="details" aria-haspopup="dialog" aria-label="Всего корма за день. Посмотреть по типам"><span class="tag"><i class="circle"><svg aria-hidden="true"><use href="#i-scales"/></svg></i>Всего корма<i class="jump"><svg aria-hidden="true"><use href="#i-arrow-up-right"/></svg></i></span><span class="num" id="weight"></span><span class="stat-note" id="weightNote"></span></button>
+</div>
+<section aria-labelledby="listTitle">
+  <div class="row" id="plan"><h2 id="listTitle">Расписание</h2><span id="next"></span></div>
+  <ul id="meals"></ul>
+</section>
+<button class="action primary" id="add" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-plus"/></svg> Добавить кормление</button>
+<footer id="hint"></footer>
 </main>
+<dialog id="breakdown" aria-labelledby="foodTitle">
+ <div class="sheet">
+  <div class="row"><h2 id="foodTitle">Корм за день</h2><button class="round close" aria-label="Закрыть сводку"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <p class="sheet-date" id="foodDate"></p>
+  <ul id="byFood"></ul>
+  <div class="row" id="sum"></div>
+  <p id="unknown"></p>
+ </div>
+</dialog>
+<dialog id="log" aria-labelledby="historyTitle">
+ <div class="sheet">
+  <div class="row"><h2 id="historyTitle">История</h2><button class="round close" aria-label="Закрыть историю"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="row month-bar">
+    <button class="round" id="backMonth" aria-label="Предыдущий месяц"><svg aria-hidden="true"><use href="#i-caret-left"/></svg></button>
+    <span id="month" aria-live="polite"></span>
+    <button class="round" id="forwardMonth" aria-label="Следующий месяц"><svg aria-hidden="true"><use href="#i-caret-right"/></svg></button>
+  </div>
+  <ul id="monthly" aria-label="Записи по дням"></ul>
+  <button id="historyToday" class="action">Вернуться к сегодняшнему дню</button>
+ </div>
+</dialog>
+<dialog id="edit" aria-labelledby="editTitle">
+ <form class="sheet" id="entry" novalidate>
+  <div class="row"><h2 id="editTitle">Новое кормление</h2><button type="button" class="round close" aria-label="Закрыть без сохранения"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <p class="sheet-date" id="editDate"></p>
+  <div class="settings">
+   <label>Приём пищи<span class="select"><select id="meal"></select><svg aria-hidden="true"><use href="#i-caret-down"/></svg></span></label>
+   <label>Время<input type="time" id="time" required></label>
+  </div>
+  <fieldset><legend>Тип корма</legend>
+   <div class="types">
+    <label style="--tone:var(--blue)"><input type="radio" name="food" value="wet" required><span><svg aria-hidden="true"><use href="#i-drop"/></svg> Мягкий</span></label>
+    <label style="--tone:var(--lemon)"><input type="radio" name="food" value="dry"><span><svg aria-hidden="true"><use href="#i-grains"/></svg> Сухой</span></label>
+    <label style="--tone:var(--mint)"><input type="radio" name="food" value="natural"><span><svg aria-hidden="true"><use href="#i-leaf"/></svg> Натуральный</span></label>
+   </div>
+  </fieldset>
+  <label for="grams">Вес порции, г</label>
+  <div class="quantity">
+   <button type="button" class="round" id="minus" aria-label="Уменьшить на 5 граммов"><svg aria-hidden="true"><use href="#i-minus"/></svg></button>
+   <input id="grams" type="text" inputmode="decimal" autocomplete="off" placeholder="0" maxlength="9" required>
+   <button type="button" class="round" id="plus" aria-label="Увеличить на 5 граммов"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+  </div>
+  <p role="alert" id="error"></p>
+  <div id="controls">
+    <button type="submit" class="action primary" id="save">Сохранить</button>
+    <button type="button" class="action" id="delete"><svg aria-hidden="true"><use href="#i-trash"/></svg> Удалить запись</button>
+  </div>
+  <div id="confirm" hidden>
+   <p>Удалить это кормление из дневника?</p>
+   <div class="row"><button type="button" class="action" id="keep">Оставить</button><button type="button" class="action" id="remove">Удалить</button></div>
+  </div>
+ </form>
+</dialog>
 <script>
-const $=s=>document.querySelector(s);
-const meals=['Завтрак','Обед','Ужин'], hours=[8,14,19];
-const pad=n=>String(n).padStart(2,'0'), plan=i=>pad(hours[i])+':00';
-const key='tri-miski.v1';
-let day='',marks=[],period,available=true;
-function load(now){
- try{
-  const raw=localStorage.getItem(key);
+'use strict';
+const $=q=>document.querySelector(q);
+const icons=name=>'<svg aria-hidden="true"><use href="#i-'+name+'"/></svg>';
+const meals=[
+  {id:'breakfast',name:'Завтрак',plan:'08:00',icon:'sun-horizon'},
+  {id:'lunch',name:'Обед',plan:'14:00',icon:'sun'},
+  {id:'dinner',name:'Ужин',plan:'19:00',icon:'moon-stars'},
+  {id:'extra',name:'Перекус',icon:'cookie'}
+];
+const plan=meals.slice(0,3);
+const foods={dry:'Сухой',wet:'Мягкий',natural:'Натуральный'};
+const mealFor=id=>meals.find(m=>m.id===id);
+const pad=n=>String(n).padStart(2,'0');
+const dateKey=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-');
+const localDate=key=>new Date(key+'T12:00:00');
+function shift(key,n){
+  const d=localDate(key);
+  d.setDate(d.getDate()+n);
+  return dateKey(d);
+}
+const clock=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const shortDate=key=>localDate(key).toLocaleDateString('ru',{day:'numeric',month:'long'});
+const longDate=key=>shortDate(key)+' '+key.slice(0,4);
+const weekday=key=>localDate(key).toLocaleDateString('ru',{weekday:'long'});
+const cap=str=>str[0].toUpperCase()+str.slice(1);
+const validTime=t=>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+const pretty=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:1});
+function plural(n){
+  return n%100>=11&&n%100<=14?'кормлений':n%10===1?'кормление':[2,3,4].includes(n%10)?'кормления':'кормлений';
+}
+let today=dateKey(new Date()), selected=today, month, draft=null;
+const edit=$('#edit'), log=$('#log'), form=$('#entry');
+const prefix='tri-miski.v2.';
+const memory=new Map(), damaged=new Set();
+let storageOff=false, migrationWarning='';
+function readRaw(key){
+  if(memory.has(key))return memory.get(key);
+  try{return localStorage.getItem(key)}catch{storageOff=true;return null}
+}
+function writeRaw(key,data){
+  const text=JSON.stringify(data);
+  try{
+    localStorage.setItem(key,text);
+    memory.delete(key);
+  }catch{
+    storageOff=true;
+    memory.set(key,text);
+  }
+}
+// Keep the original single-day record untouched. Even a cleared v2 day takes precedence.
+function importLegacy(){
+  const raw=readRaw('tri-miski.v1');
   if(raw===null)return;
-  const data=JSON.parse(raw);
-  if(typeof data?.day!=='string'||!Number.isFinite(Date.parse(data.day)))throw Error();
-  if(data?.day===day){
-   if(!Array.isArray(data.marks)||data.marks.length!==3)throw Error();
-   marks=data.marks.map((x,j)=>{
-    if(x===null)return null;
-    if(
-    typeof x==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x)&&
-    x>=plan(j)&&x<=pad(now.getHours())+':'+pad(now.getMinutes()))return x;
-    $('[role=alert]').textContent='Часть отметок некорректна. Проверьте кормления перед новой записью.';
-    return null;
-   });
+  try{
+    const legacy=JSON.parse(raw);
+    const d=new Date(legacy.day);
+    if(!Number.isFinite(+d)||d.toDateString()!==legacy.day)throw Error();
+    const key=dateKey(d);
+    if(readRaw(prefix+key)!==null)return;
+    if(key>today||!Array.isArray(legacy.marks)||legacy.marks.length!==3)throw Error();
+    const entries=[];
+    legacy.marks.forEach((time,i)=>{
+      if(time===null)return;
+      if(!validTime(time)||time<plan[i].plan||(key===today&&time>clock(new Date()))){
+        migrationWarning='Не все старые отметки удалось прочитать. Проверьте расписание.';
+        return;
+      }
+      entries.push({id:plan[i].id,slot:plan[i].id,time,food:null,grams:null});
+    });
+    writeRaw(prefix+key,entries);
+  }catch{migrationWarning='Не удалось прочитать старые отметки. Проверьте кормления.'}
+}
+function load(key){
+  const raw=readRaw(prefix+key);
+  damaged.delete(key);
+  if(raw===null)return [];
+  try{
+    const rows=JSON.parse(raw);
+    if(!Array.isArray(rows))throw Error();
+    const ids=new Set();
+    return rows.filter(r=>{
+      const valid=r&&mealFor(r.slot)&&validTime(r.time)&&
+        (key!==today||r.time<=clock(new Date()))&&
+        typeof r.id==='string'&&(r.slot==='extra'?/^x-[a-z0-9-]+$/.test(r.id):r.id===r.slot)&&!ids.has(r.id)&&
+        ((r.food===null&&r.grams===null)||(typeof r.food==='string'&&Object.hasOwn(foods,r.food)&&
+        Number.isFinite(r.grams)&&r.grams>0&&r.grams<=99999.9&&Number.isInteger(r.grams*10)));
+      if(valid)ids.add(r.id);else damaged.add(key);
+      return valid;
+    });
+  }catch{damaged.add(key);return []}
+}
+function totals(rows){
+  const count=rows.length;
+  const known=rows.filter(r=>r.grams!==null);
+  const grams=known.reduce((n,r)=>n+Math.round(r.grams*10),0)/10;
+  const missing=count-known.length;
+  return {count,missing,weight:count&&!known.length?'—':pretty(grams)};
+}
+function currentMeal(day,now){
+  return day===today?plan.filter(m=>m.plan<=now).at(-1):null;
+}
+function availableSlots(day,now,rows){
+  return meals.filter(m=>!m.plan||((day<today||m.plan<=now)&&!rows.some(r=>r.slot===m.id)));
+}
+function renderWeek(){
+  const week=$('.week');
+  const first=shift(selected,-((localDate(selected).getDay()+6)%7));
+  week.replaceChildren();
+  ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach((name,i)=>{
+    const day=shift(first,i),btn=document.createElement('button');
+    btn.className='day-button';
+    btn.disabled=day>today;
+    const count=btn.disabled?0:load(day).length;
+    btn.setAttribute('aria-pressed',String(day===selected));
+    btn.setAttribute('aria-label',longDate(day)+(btn.disabled?'':', '+count+' '+plural(count)));
+    if(day===today)btn.setAttribute('aria-current','date');
+    btn.innerHTML='<small>'+name+'</small>'+Number(day.slice(-2))+'<span aria-hidden="true" class="dots">'+'<i></i>'.repeat(Math.min(count,5))+'</span>';
+    btn.onclick=()=>{go(day);week.children[i].focus({preventScroll:true})};
+    week.append(btn);
+  });
+}
+function renderRow(m,record,now){
+  const li=document.createElement('li'),button=document.createElement('button');
+  const future=selected===today&&m.plan>now;
+  const current=currentMeal(selected,now)===m;
+  button.className='meal';
+  button.disabled=!record&&future;
+  const label=record?record.time+' · '+(foods[record.food]||'Тип не указан'):m.plan+' · '+(future?'По плану':'Нет отметки');
+  const weight=record?(record.grams===null?'Без веса':pretty(record.grams)+' г'):'';
+  button.setAttribute('aria-label',[record?'Изменить':future?'Запланировано':'Добавить',m.name,label,weight].join(' '));
+  button.setAttribute('aria-haspopup','dialog');
+  button.innerHTML='<span class="meal-icon '+m.id+'">'+icons(m.icon)+'</span>'+
+    '<span class="meal-info"><b>'+m.name+'</b><small>'+label+'</small></span>'+
+    (record?'<span class="weight">'+weight+'</span><i class="arrow">'+icons('caret-right')+'</i>':
+    '<span class="round '+(current?'dark':'')+'">'+icons(future?'clock':'plus')+'</span>');
+  button.onclick=()=>openEditor(m,record);
+  li.append(button);
+  $('#meals').append(li);
+}
+function render(){
+  const now=clock(new Date()),isToday=selected===today;
+  const rows=load(selected),{count,weight,missing}=totals(rows);
+  const extras=rows.filter(r=>r.slot==='extra').sort((a,b)=>a.time.localeCompare(b.time));
+  $('#date').textContent=isToday?'Сегодня':selected===shift(today,-1)?'Вчера':shortDate(selected);
+  const past=!isToday&&selected!==shift(today,-1);
+  $('#date').classList.toggle('past',past);
+  $('#subdate').textContent=cap(weekday(selected))+(past?' · '+selected.slice(0,4):', '+shortDate(selected));
+  $('#today').hidden=isToday;
+  $('#nextDay').disabled=isToday;
+  renderWeek();
+  $('#count').innerHTML=count+(extras.length?'':'<span> / 3</span>');
+  $('#countNote').textContent=extras.length?'По плану '+(count-extras.length)+' из 3':'';
+  $('#weight').className='num'+(weight.length>6?' long':weight.length>5?' compact':'');
+  $('#weight').innerHTML=weight+(weight==='—'?'':'<span> г</span>');
+  $('#details').setAttribute('aria-label','Всего корма: '+(weight==='—'?'вес неизвестен':weight+' г')+'. Посмотреть по типам');
+  $('#weightNote').textContent=missing?'Без веса: '+missing:'';
+  const upcoming=plan.find(m=>m.plan>now);
+  $('#next').textContent=isToday?(upcoming?'Далее в '+upcoming.plan:'Завтра в 08:00'):'';
+  $('#meals').replaceChildren();
+  plan.forEach(m=>renderRow(m,rows.find(r=>r.slot===m.id),now));
+  extras.forEach(r=>renderRow(meals[3],r,now));
+  $('#hint').textContent=!count?'После кормления укажите тип корма и вес порции.':'Записи хранятся только в этом браузере.';
+  $('#notice').textContent=storageOff?'Хранилище недоступно. Новые отметки могут исчезнуть после перезагрузки.':
+    damaged.has(selected)?'Данные этого дня повреждены. Видны только корректные записи.':migrationWarning;
+  if(log.open)renderHistory();
+  if($('#breakdown').open)renderBreakdown();
+}
+function go(day){
+  selected=day>today?today:day;
+  render();
+}
+$('#prev').onclick=()=>go(shift(selected,-1));
+$('#nextDay').onclick=()=>go(shift(selected,1));
+$('#today').onclick=()=>go(today);
+function renderHistory(){
+  const date=localDate(month);
+  $('#month').textContent=cap(date.toLocaleDateString('ru',{month:'long'}))+' '+date.getFullYear();
+  $('#forwardMonth').disabled=month.slice(0,7)>=today.slice(0,7);
+  const list=$('#monthly');
+  list.replaceChildren();
+  const last=new Date(date.getFullYear(),date.getMonth()+1,0,12);
+  for(let day=dateKey(last)>today?today:dateKey(last);day>=month;day=shift(day,-1)){
+    const li=document.createElement('li'),btn=document.createElement('button');
+    const {count,weight,missing}=totals(load(day));
+    const title=day===today?'Сегодня':day===shift(today,-1)?'Вчера':cap(weekday(day));
+    const detail=damaged.has(day)?'Проверьте данные':count?count+' '+plural(count)+(missing?' · без веса: '+missing:''):'Нет записей';
+    btn.className='history-entry';
+    if(day===selected)btn.setAttribute('aria-current','date');
+    btn.innerHTML='<span><b>'+shortDate(day)+' · '+title+'</b><small>'+detail+'</small></span><span class="weight">'+
+      (!count||weight==='—'?'—':weight+' г')+'</span>'+icons('caret-right');
+    btn.onclick=()=>{log.close();go(day);window.scrollTo(0,0)};
+    li.append(btn);list.append(li);
   }
- }catch{
-  $('[role=alert]').textContent='Не удалось прочитать отметки. Проверьте кормления перед новой записью.';
- }
 }
-function warning(){
- available=false;
- $('[role=alert]').textContent='Не удалось сохранить или прочитать данные. Изменения видны только до закрытия или обновления страницы.';
+
+function moveMonth(offset){
+  const d=localDate(month);
+  d.setMonth(d.getMonth()+offset);
+  month=dateKey(d);
+  renderHistory();
+  $('#monthly').scrollTop=0;
 }
-function refresh(force=false){
- const now=new Date(), date=now.toDateString(), i=hours.filter(h=>h<=now.getHours()).length-1;
- if(!force&&date===day&&i===period)return;
- if(date!==day){day=date;marks=[null,null,null];load(now)}
- period=i;
- $('time').textContent=now.toLocaleDateString('ru',{day:'numeric',month:'long'});
- const total=marks.filter(Boolean).length, next=hours.findIndex((h,j)=>j>i&&!marks[j]);
- const active=i>=0&&!marks[i];
- $('#count').style.setProperty('--progress',total*100/3+'%');
- $('#count').textContent='Сегодня '+total+' из 3';
- $('h2').textContent=total===3?'На сегодня всё':i<0?'Завтрак в 08:00':active?meals[i]+' в '+plan(i)+' · нет отметки':meals[i]+' отмечен в '+marks[i];
- $('section p').textContent=active?(i<2?'Далее — '+meals[i+1].toLowerCase()+' в '+plan(i+1):'Далее — завтрак завтра в 08:00'):i<0?'Первое кормление сегодня':next>=0?'Следующее кормление в '+plan(next):'Завтрак завтра в 08:00';
- const btn=$('#primary');
- btn.hidden=!active;
- btn.textContent=active?'Отметить '+meals[i].toLowerCase():'';
- btn.onclick=active?()=>change(i,false,date):null;
- $('ul').replaceChildren();
- meals.forEach((name,j)=>{
-  const row=document.createElement('li');
-  row.className=marks[j]?'done':'';
-  if(j===i)row.setAttribute('aria-current','time');
-  row.innerHTML='<svg aria-hidden="true" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20h32l-5 12H9Z"/>'+(marks[j]?'<path d="m13 10 5 5 10-10"/>':'<path d="M9 20a11 8 0 0 1 22 0"/>')+'</svg><div class="info"><b>'+name+' · '+plan(j)+'</b><small>'+(marks[j]?'Отмечено в '+marks[j]:j>i?'По плану':'Нет отметки')+'</small></div>';
-  if(marks[j]||j<i){
-   const b=document.createElement('button'),undo=!!marks[j];
-   b.textContent=undo?'Отменить':'Отметить';
-   b.setAttribute('aria-label',b.textContent+' '+name.toLowerCase());
-   b.onclick=()=>change(j,undo,date);
-   row.append(b);
+$('#history').onclick=()=>{
+  month=selected.slice(0,7)+'-01';
+  renderHistory();
+  log.showModal();
+  $('#monthly').scrollTop=0;
+  const current=$('#monthly [aria-current]');
+  if(current&&selected!==today)current.scrollIntoView({block:'nearest'});
+};
+$('#backMonth').onclick=()=>moveMonth(-1);
+$('#forwardMonth').onclick=()=>moveMonth(1);
+$('#historyToday').onclick=()=>{log.close();go(today)};
+function renderBreakdown(){
+  const rows=load(selected),{count,missing,weight}=totals(rows);
+  $('#foodDate').textContent=cap(weekday(selected))+', '+longDate(selected);
+  const list=$('#byFood');
+  list.replaceChildren();
+  for(const [type,icon,color] of [['wet','drop','dinner'],['dry','grains','breakfast'],['natural','leaf','lunch']]){
+    const group=totals(rows.filter(r=>r.food===type));
+    const li=document.createElement('li');
+    li.className='meal';
+    li.innerHTML='<span class="meal-icon '+color+'">'+icons(icon)+'</span>'+
+      '<span class="meal-info"><b>'+foods[type]+'</b><small>'+group.count+' '+plural(group.count)+'</small></span>'+
+      '<span class="weight">'+group.weight+' г</span>';
+    list.append(li);
   }
-  $('ul').append(row);
- });
+  $('#sum').innerHTML='<span>Всего</span><span>'+(weight==='—'?'Без веса':weight+' г')+'</span>';
+  $('#unknown').textContent=missing?'Записей без веса: '+missing+'. Добавьте вес в расписании, чтобы увидеть полную сумму.':count?'':'За этот день пока нет записей.';
 }
-function change(j,undo,date){
- const now=new Date();
- if(date!==now.toDateString()||!!marks[j]!==undo||now.getHours()<hours[j])return refresh(true);
- marks[j]=undo?null:pad(now.getHours())+':'+pad(now.getMinutes());
- if(available)try{
-  localStorage.setItem(key,JSON.stringify({day,marks}));
-  $('[role=alert]').textContent='';
- }catch{warning()}
- refresh(true);
- const target=$('ul').children[j].querySelector('button')||$('#primary');
- target.focus({preventScroll:true});
+$('#details').onclick=()=>{renderBreakdown();$('#breakdown').showModal()};
+for(const dlg of [log,edit,$('#breakdown')]){
+  dlg.querySelector('.close').onclick=()=>dlg.close();
+  dlg.addEventListener('click',e=>{
+    if(e.target!==dlg)return;
+    const box=dlg.getBoundingClientRect();
+    if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)dlg.close();
+  });
 }
-window.addEventListener('storage',e=>{
- if(available&&(e.key===key||e.key===null)){day='';refresh(true)}
-});
-refresh();
-setInterval(()=>refresh(),1000);
-document.addEventListener('visibilitychange',()=>refresh());
+function confirmMode(active){
+  $('#confirm').hidden=!active;
+  $('#controls').hidden=active;
+  if(active)$('#keep').focus();
+}
+function openEditor(requested,record){
+  const day=selected, rows=load(day), now=clock(new Date());
+  const slots=availableSlots(day,now,rows);
+  const current=currentMeal(day,now);
+  const pick=requested||(current&&slots.includes(current)?current:day===today?meals[3]:slots[0]);
+  if(record&&!rows.some(r=>r.id===record.id))return render();
+  if(!record&&!slots.includes(pick))return render();
+  draft={day,record,raw:readRaw(prefix+day)};
+  form.reset();
+  $('#error').textContent='';
+  $('#editTitle').textContent=record?'Изменить кормление':'Новое кормление';
+  $('#editDate').textContent=cap(weekday(day))+', '+longDate(day);
+  const select=$('#meal');
+  select.replaceChildren();
+  for(const m of meals){
+    const o=new Option(m.name,m.id);
+    o.disabled=!slots.includes(m)&&m!==pick;
+    select.add(o);
+  }
+  select.value=pick.id;
+  $('#time').value=record?.time||(day===today?now:pick.plan||'12:00');
+  $('#time').max=day===today?now:'23:59';
+  select.onchange=()=>{
+    if(day<today&&!record)$('#time').value=mealFor(select.value).plan||'12:00';
+  };
+  if(record?.food)form.elements.food.value=record.food;
+  $('#grams').value=record?.grams?String(record.grams).replace('.',','):'';
+  $('#save').textContent=record?'Сохранить изменения':'Сохранить';
+  $('#delete').hidden=!record;
+  confirmMode(false);
+  edit.showModal();
+  edit.scrollTop=0;
+}
+$('#add').onclick=()=>openEditor();
+$('#delete').onclick=()=>confirmMode(true);
+$('#keep').onclick=()=>{confirmMode(false);$('#delete').focus()};
+edit.onclose=()=>{if(!edit.open)draft=null};
+function adjust(by){
+  const field=$('#grams');
+  const n=Number(field.value.replace(',','.'))||0;
+  field.value=String(Math.min(99999.9,Math.max(0,Math.round((n+by)*10)/10))).replace('.',',');
+  $('#error').textContent='';
+}
+$('#minus').onclick=()=>adjust(-5);
+$('#plus').onclick=()=>adjust(5);
+form.oninput=()=>{$('#error').textContent=''};
+function invalid(text,field){
+  $('#error').textContent=text;
+  field?.focus();
+}
+function save(remove=false){
+  if(!draft||!edit.open)return;
+  const {day,record,raw}=draft;
+  if(!record&&remove)return;
+  const now=new Date(),rows=load(day);
+  if(raw!==readRaw(prefix+day))return invalid('Данные изменились в другой вкладке. Закройте форму и откройте её заново.');
+  const needsBackup=damaged.has(day);
+  const updated=rows.filter(r=>r.id!==record?.id);
+  if(!remove){
+    const slot=$('#meal').value, time=$('#time').value, food=form.elements.food.value;
+    const value=$('#grams').value.trim().replace(',','.'), grams=Number(value);
+    if(day>dateKey(now)||!validTime(time)||(day===dateKey(now)&&time>clock(now)))
+      return invalid('Укажите время кормления не позднее текущего.',$('#time'));
+    if(!availableSlots(day,clock(now),updated).some(m=>m.id===slot))return invalid('Выберите доступный приём пищи.',$('#meal'));
+    if(!food)return invalid('Выберите тип корма.',$('[name=food]'));
+    if(!/^\d{1,5}(\.\d)?$/.test(value)||grams<=0)return invalid('Введите вес от 0,1 до 99 999,9 г. Например, 45 или 45,5.',$('#grams'));
+    const id=slot==='extra'?(record?.slot==='extra'?record.id:'x-'+crypto.randomUUID()):slot;
+    updated.push({id,slot,time,food,grams});
+  }
+  if(needsBackup){
+    // Keep a copy before replacing an unreadable record with the recoverable entries.
+    try{localStorage.setItem('tri-miski.recovery.'+day+'.'+Date.now(),raw)}
+    catch{return invalid('Не удалось создать резервную копию. Освободите место в браузере.')}
+  }
+  writeRaw(prefix+day,updated);
+  draft=null;
+  edit.close();
+  go(day);
+  $('#add').focus({preventScroll:true});
+}
+form.onsubmit=e=>{e.preventDefault();if($('#confirm').hidden)save()};
+$('#remove').onclick=()=>save(true);
+let previousPeriod=currentMeal(today,clock(new Date()));
+function tick(force=false){
+  const now=new Date(),nextDay=dateKey(now),nowTime=clock(now);
+  const rollover=today!==nextDay;
+  if(edit.open&&draft)$('#time').max=draft.day===nextDay?nowTime:'23:59';
+  if(!force&&!rollover&&currentMeal(today,nowTime)===previousPeriod)return;
+  if(selected===today||selected>nextDay)selected=nextDay;
+  if(rollover&&month===today.slice(0,7)+'-01')month=nextDay.slice(0,7)+'-01';
+  today=nextDay;
+  previousPeriod=currentMeal(today,nowTime);
+  render();
+}
+window.addEventListener('storage',e=>{if(!e.key||e.key.startsWith(prefix))tick(true)});
+window.addEventListener('pageshow',()=>tick(true));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick(true)});
+importLegacy();
+render();
+setInterval(tick,1000);
+
 </script>
+</body>
 </html>

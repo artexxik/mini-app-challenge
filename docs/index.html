@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<meta name="description" content="Три миски — дневник кормлений питомца. Отмечайте порции, тип корма и вес. Сравнивайте кормления по дням.">
-<title>Три миски — дневник кормлений</title>
+<meta name="description" content="Три миски — дневник кормлений питомца. Рацион питомца, дневник кормлений, вакцинации и обработки с напоминаниями.">
+<title>Три миски — кормления, вакцинации и обработки</title>
 <style>
 :root{color-scheme:light;--ink:#19191b;--muted:#67676e;--edge:#e9e9ed;--milk:#f5f5f7;--lemon:#ffedbd;--blue:#d7e2fc;--mint:#d9f0e6;--lilac:#e9e1fb;--red:#ad272b;--pad:clamp(18px,5.2vw,28px);font:16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:#e0e6f8}
 *{box-sizing:border-box}
@@ -200,6 +200,199 @@ fieldset{border:0;min-width:0;margin:22px 0}
  #subdate{font-size:13px}
  .date-head .round{width:36px;min-height:36px}
 }
+.tools{display:flex;align-items:center;gap:7px}
+.tools .pill{padding-inline:12px}
+.servings{margin:18px 0 22px}
+.serving{padding:16px 0;border-top:1px solid var(--edge);min-width:0}
+.serving .meal-icon{width:34px;height:34px;border-radius:12px;margin-right:10px}
+.serving .meal-icon svg{width:20px;height:20px}
+.serving .row{gap:0;justify-content:flex-start}
+.serving b{font-size:17px;font-weight:560;letter-spacing:-.025em}
+.serving small{margin-left:8px;font-size:14px;color:var(--muted)}
+.clear-serving{margin-left:auto;color:var(--muted);font-size:14px;min-height:36px;padding:5px;letter-spacing:-.02em}
+.clear-serving:disabled{visibility:hidden}
+.serving-fields{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:10px}
+.serving-fields select,.serving-fields input{font-size:16px}
+.serving-fields input{padding-right:28px}
+.gram-unit{position:absolute;right:14px;top:calc(50% - 7px);pointer-events:none;color:var(--muted)}
+#menuIntro{color:var(--muted);font-size:15px;margin-top:8px;line-height:1.4;text-wrap:pretty}
+.save-portion{display:flex;align-items:center;gap:12px;background:#f3f5ff;padding:13px 15px;border-radius:18px;margin:-6px 0 19px;cursor:pointer}
+.save-portion input{width:21px;height:21px;min-height:0;margin:0;flex:none;accent-color:var(--ink);cursor:pointer}
+.save-portion small{display:block;color:#53535e;font-size:13px;margin-top:2px;font-weight:400}
+.meal-info b .done svg{width:100%;height:100%}
+.meal-info b .done{display:inline-block;width:18px;height:18px;color:#216750;vertical-align:-3px;margin-left:6px}
+.with-portion{display:flex;gap:8px;align-items:center}
+.with-portion .meal{flex:1;min-width:0}
+.mark{padding:0 15px;min-height:44px;border:0;letter-spacing:-.015em}
+.with-portion .meal small{line-height:1.35}
+.mark:enabled:hover{background:#363638;color:white}
+.round:disabled{opacity:1}
+@media(max-width:410px){
+ .tools .pill{padding-inline:10px;gap:5px;font-size:13px}
+ .tools .pill svg{width:17px;height:17px}
+ .tools{gap:5px}
+ .mark{padding-inline:12px}
+}
+@media(max-width:373px){
+ .tools svg{display:none}
+ .brand{gap:5px;font-size:19px}
+ .brand svg{width:28px;height:28px}
+ .tools .pill{padding-inline:9px}
+ .serving-fields input,.serving-fields select{padding-left:10px}
+ .serving-fields{gap:6px;grid-template-columns:minmax(0,1.48fr) minmax(0,1fr)}
+ .serving-fields select{padding-right:22px}
+ .serving-fields .select svg{right:7px}
+ .mark{padding-inline:10px;font-size:13px}
+}
+@media(max-height:740px){
+ .serving{padding:9px 0}
+ .servings{margin:10px 0 12px}
+ .serving-fields input,.serving-fields select{min-height:46px}
+}
+.tabs{display:flex;gap:4px;padding:4px;background:var(--milk);border-radius:30px;margin-top:20px}
+.tabs button{flex:auto;padding:10px 9px;border-radius:28px;min-height:42px;font-size:14px;letter-spacing:-.025em;color:#51515a}
+.tabs [aria-selected=true]{background:var(--ink);color:white}
+.tab-dot{display:inline-block;margin:0 0 2px 5px;border-radius:50%;width:7px;height:7px;background:#d4512e}
+[aria-selected=true] .tab-dot{background:var(--lemon)}
+.date-head{margin-top:19px}
+#vet .date-title{margin:25px 0 19px;font-size:clamp(30px,8vw,39px);text-wrap:balance}
+#dueHint{display:flex;align-items:center;text-align:left;width:100%;background:var(--lemon);padding:13px 16px;gap:10px;border-radius:20px;margin-top:14px;font-size:14px}
+#dueHint span{flex:1}
+#upcoming{background:var(--blue);padding:20px;border-radius:25px;display:block;width:100%;text-align:left;letter-spacing:-.02em}
+#upcoming.soon{background:var(--lemon)}
+#upcoming.late{background:#ffe1d7}
+#upcoming .date-title{font-size:clamp(28px,7vw,34px);margin:18px 0 6px}
+#upcoming .tag{font-size:14px}
+#upcoming .muted{line-height:1.35;margin-top:7px}
+#upcoming .arrow{margin-left:auto}
+#upcoming .arrow svg{width:19px;height:19px}
+#upcoming .muted,#upcoming .next-caption{color:#3c4251;font-weight:430;font-size:15px}
+.next-caption{display:block}
+#newVisit{margin:14px 0 25px}
+#filters{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:8px;margin:7px 0 10px}
+#filters select{border-radius:26px;font-size:14px;min-height:44px;margin-top:0;font-weight:500;padding:0 26px 0 14px}
+#filters .select svg{top:calc(50% - 11px)}
+#visitsHeading{font-size:22px}
+#vCount{font-size:15px;color:var(--muted)}
+#visits button{width:100%;text-align:left;padding:15px 0;display:flex;align-items:center;gap:12px}
+#visits .meal-icon{border-radius:16px}
+#visits .meal-info b{font-size:17px;line-height:1.25}
+#visits .meal-info small{font-size:13px}
+#visits .meal-info .when{color:var(--ink);font-weight:500;font-size:14px;margin-top:8px}
+#visits .when.attention{color:#9f3917}
+#visits button>svg{width:17px;color:#71717a}
+#visits .meal-info,.wrap{overflow-wrap:anywhere;word-break:normal}
+#none{font-size:15px;text-align:center;text-wrap:balance;padding:23px 10px;color:var(--muted)}
+#none button{text-decoration:underline;text-underline-offset:4px;padding:12px}
+#vet footer{text-wrap:pretty;padding:6px 0}
+.health-form{display:grid;grid-template-columns:minmax(0,1fr);gap:15px;margin:16px 0}
+.health-form label,.health-form .field-label{display:block;font-size:15px;font-weight:520}
+.health-form input,.health-form select{min-height:48px;margin-top:6px;font-size:16px;display:block}
+.health-form input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;text-align:left}
+.health-form input[type=date]::-webkit-date-and-time-value{text-align:left}
+.health-form .optional,.muted{font-size:13px;color:var(--muted);font-weight:400}
+.health-form .inline{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
+.health-form .dosage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px}
+.health-form .dosage .select svg{width:15px}
+.health-form .dose-inputs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.health-form .dose-inputs select{padding-inline:9px 18px}
+.health-form .dose-inputs .select svg{right:5px;width:13px}
+.health-form .dose-inputs input{padding-inline:10px}
+.health-form .pair{display:flex;gap:8px;align-items:center}
+.health-form .pair input{width:35%}
+.health-form .pair .select{flex:1}
+#dueBox{background:#f1f4fe;padding:13px 15px;border-radius:18px}
+#dueBox .muted{margin-top:6px;font-size:14px;color:#454959}
+#dueBox input{background:white}
+#dueBox .row button{text-decoration:underline;text-underline-offset:3px;font-size:14px}
+#visitForm .muted{line-height:1.35}
+#visitForm .action{margin-top:12px}
+#visitInfo h2{font-size:23px;margin-right:auto}
+#visitInfo .row{justify-content:flex-start}
+#visitInfo .close{margin-left:auto}
+#visitName{font-size:25px;line-height:1.15;font-weight:560;letter-spacing:-.035em;margin-top:22px}
+#visitSubject{margin-top:5px;font-size:16px}
+dl{margin:18px 0}
+dl div{display:flex;gap:12px;justify-content:space-between;font-size:15px;padding:10px 0;border-bottom:1px solid var(--edge)}
+dt{color:var(--muted)}
+dd{text-align:right;font-weight:500;margin:0;overflow-wrap:anywhere}
+.action.soft{background:var(--milk);font-size:16px;min-height:49px}
+.action.calendar{background:var(--blue);font-size:16px;min-height:49px;margin-top:11px}
+#visitInfo .muted,#reminders .muted{font-size:14px;line-height:1.45;margin:9px 0 13px}
+#visitInfo .options{display:flex;align-items:center;justify-content:space-around;margin-top:14px}
+.options button{padding:10px;font-size:15px;display:flex;align-items:center;gap:6px}
+.options svg{width:18px}
+.danger{color:var(--red)}
+#deleteVisit{padding-top:16px;text-align:center}
+#deleteVisit .action{min-height:46px;background:var(--milk);margin-top:12px}
+#deleteVisit .danger{background:var(--red);color:white}
+#reminders h3{font-size:18px;letter-spacing:-.03em;margin:22px 0 0}
+#notificationState{font-size:14px;color:#51515a;margin:10px 0}
+#bellBtn svg{width:19px}
+#visitReminder{padding:12px 14px;border-radius:16px;background:var(--lemon);font-size:15px;margin-bottom:12px}
+#vet button:focus-visible,#meals button:focus-visible{outline-offset:1px}
+@media(max-width:375px){
+ .tabs button{font-size:13px;padding-inline:5px}
+ #vet .date-title{font-size:29px}
+ #filters select{font-size:13px;padding-inline:10px 20px}
+ #filters .select svg{right:5px;width:14px}
+ .health-form .dosage{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px}
+ .health-form .inline{grid-template-columns:1fr;gap:12px}
+ .health-form .dose-inputs input{padding-inline:8px}
+ #visitInfo h2{font-size:20px}
+ .health-form .pair input{width:30%}
+ .health-form .dose-inputs{gap:4px}
+ .sheet h2{font-size:24px}
+ #visits button{gap:8px}
+}
+@media(max-height:790px){
+ .tabs{margin-top:12px}
+ .date-head{margin-top:12px}
+ .num{margin-top:15px}
+ .day-button{min-height:62px}
+ .week{margin-bottom:14px}
+ #plan{margin-top:16px}
+ .meal{min-height:66px;padding-block:10px}
+}
+
+.next-caption-date{display:block}
+#hintText{overflow-wrap:anywhere;min-width:0}
+#healthNotice:empty{display:none}
+#visits .meal-info b,#visits .meal-info small{display:block}
+#visits .meal-info b{font-weight:560;letter-spacing:-.025em}
+#visits .meal-info small{margin-top:4px;color:#5c5d64;font-weight:420}
+#visits .meal-info .when{margin-top:6px;color:var(--ink);font-weight:520}
+#visits .meal-info .when.attention{color:#9f3917}
+#visits button{align-items:flex-start}
+#visits button>svg{align-self:center}
+#visits button>span.meal-icon{margin-top:2px}
+.brand{white-space:nowrap}
+#hintText{font-size:14px}
+#upcoming .date-title{margin:15px 0 5px}
+.health-form{gap:12px;margin:13px 0}
+.health-form input,.health-form select{min-height:46px;margin-top:5px}
+#dueField{display:block;position:relative}
+#duePlaceholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;background:white;color:#62626a;border-radius:16px;padding:0 14px;pointer-events:none;font-size:16px;font-weight:450}
+#dueField:focus-within #duePlaceholder{display:none}
+#dueField input{display:block;margin:0}
+#dueField{margin-top:6px}
+#dueBox{padding-block:10px}
+#dueText{font-size:13px}
+#visitEdit .sheet{padding-top:16px}
+@media(max-width:365px){
+ #bellBtn{font-size:13px;padding-inline:10px;gap:5px}
+ #bellBtn svg{width:16px}
+ #filters select{font-size:12px}
+ .health-form .dosage{grid-template-columns:1.4fr 1fr}
+ .health-form .dosage label{font-size:14px}
+ .tabs button{padding-inline:4px;font-size:12.5px}
+ .tabs{gap:1px}
+}
+@media(max-height:780px){
+ .health-form{gap:10px}
+ .health-form input,.health-form select{min-height:42px}
+ .health-form .muted{font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -244,13 +437,34 @@ SOFTWARE. -->
 <symbol id="i-drop" viewBox="0 0 256 256"><path d="M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75ZM128,216a72.08,72.08,0,0,1-72-72c0-57.23,55.47-105,72-118,16.53,13,72,60.75,72,118A72.08,72.08,0,0,1,128,216Zm55.89-62.66a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z"/></symbol>
 <symbol id="i-grains" viewBox="0 0 256 256"><path d="M208,56a87.53,87.53,0,0,0-31.85,6c-14.32-29.7-43.25-44.46-44.57-45.12a8,8,0,0,0-7.16,0c-1.33.66-30.25,15.42-44.57,45.12A87.53,87.53,0,0,0,48,56a8,8,0,0,0-8,8v80a88,88,0,0,0,176,0V64A8,8,0,0,0,208,56ZM120,215.56A72.1,72.1,0,0,1,56,144V128.44A72.1,72.1,0,0,1,120,200Zm0-66.1a88,88,0,0,0-64-37.09V72.44A72.1,72.1,0,0,1,120,144ZM94.15,69.11c9.22-19.21,26.41-31.33,33.85-35.9,7.44,4.58,24.63,16.7,33.84,35.9A88.61,88.61,0,0,0,128,107.36,88.57,88.57,0,0,0,94.15,69.11ZM200,144a72.1,72.1,0,0,1-64,71.56V200a72.1,72.1,0,0,1,64-71.56Zm0-31.63a88,88,0,0,0-64,37.09V144a72.1,72.1,0,0,1,64-71.56Z"/></symbol>
 <symbol id="i-leaf" viewBox="0 0 256 256"><path d="M223.45,40.07a8,8,0,0,0-7.52-7.52C139.8,28.08,78.82,51,52.82,94a87.09,87.09,0,0,0-12.76,49c.57,15.92,5.21,32,13.79,47.85l-19.51,19.5a8,8,0,0,0,11.32,11.32l19.5-19.51C81,210.73,97.09,215.37,113,215.94q1.67.06,3.33.06A86.93,86.93,0,0,0,162,203.18C205,177.18,227.93,116.21,223.45,40.07ZM153.75,189.5c-22.75,13.78-49.68,14-76.71.77l88.63-88.62a8,8,0,0,0-11.32-11.32L65.73,179c-13.19-27-13-54,.77-76.71,22.09-36.47,74.6-56.44,141.31-54.06C210.2,114.89,190.22,167.41,153.75,189.5Z"/></symbol>
+<symbol id="i-fork-knife" viewBox="0 0 256 256"><path d="M72,88V40a8,8,0,0,1,16,0V88a8,8,0,0,1-16,0ZM216,40V224a8,8,0,0,1-16,0V176H152a8,8,0,0,1-8-8,268.75,268.75,0,0,1,7.22-56.88c9.78-40.49,28.32-67.63,53.63-78.47A8,8,0,0,1,216,40ZM200,53.9c-32.17,24.57-38.47,84.42-39.7,106.1H200ZM119.89,38.69a8,8,0,1,0-15.78,2.63L112,88.63a32,32,0,0,1-64,0l7.88-47.31a8,8,0,1,0-15.78-2.63l-8,48A8.17,8.17,0,0,0,32,88a48.07,48.07,0,0,0,40,47.32V224a8,8,0,0,0,16,0V135.32A48.07,48.07,0,0,0,128,88a8.17,8.17,0,0,0-.11-1.31Z"/></symbol>
+<symbol id="i-check-circle" viewBox="0 0 256 256"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></symbol>
+<symbol id="i-syringe" viewBox="0 0 256 256"><path d="M237.66,66.34l-48-48a8,8,0,0,0-11.32,11.32L196.69,48,168,76.69,133.66,42.34a8,8,0,0,0-11.32,11.32L128.69,60l-84,84A15.86,15.86,0,0,0,40,155.31v49.38L18.34,226.34a8,8,0,0,0,11.32,11.32L51.31,216h49.38A15.86,15.86,0,0,0,112,211.31l84-84,6.34,6.35a8,8,0,0,0,11.32-11.32L179.31,88,208,59.31l18.34,18.35a8,8,0,0,0,11.32-11.32ZM100.69,200H56V155.31l18-18,20.34,20.35a8,8,0,0,0,11.32-11.32L85.31,126,98,113.31l20.34,20.35a8,8,0,0,0,11.32-11.32L109.31,102,140,71.31,184.69,116Z"/></symbol>
+<symbol id="i-pill" viewBox="0 0 256 256"><path d="M216.42,39.6a53.26,53.26,0,0,0-75.32,0L39.6,141.09a53.26,53.26,0,0,0,75.32,75.31h0L216.43,114.91A53.31,53.31,0,0,0,216.42,39.6ZM103.61,205.09h0a37.26,37.26,0,0,1-52.7-52.69L96,107.31,148.7,160ZM205.11,103.6,160,148.69,107.32,96l45.1-45.09a37.26,37.26,0,0,1,52.69,52.69ZM189.68,82.34a8,8,0,0,1,0,11.32l-24,24a8,8,0,1,1-11.31-11.32l24-24A8,8,0,0,1,189.68,82.34Z"/></symbol>
+<symbol id="i-bug" viewBox="0 0 256 256"><path d="M144,92a12,12,0,1,1,12,12A12,12,0,0,1,144,92ZM100,80a12,12,0,1,0,12,12A12,12,0,0,0,100,80Zm116,64A87.76,87.76,0,0,1,213,167l22.24,9.72A8,8,0,0,1,232,192a7.89,7.89,0,0,1-3.2-.67L207.38,182a88,88,0,0,1-158.76,0L27.2,191.33A7.89,7.89,0,0,1,24,192a8,8,0,0,1-3.2-15.33L43,167A87.76,87.76,0,0,1,40,144v-8H16a8,8,0,0,1,0-16H40v-8a87.76,87.76,0,0,1,3-23L20.8,79.33a8,8,0,1,1,6.4-14.66L48.62,74a88,88,0,0,1,158.76,0l21.42-9.36a8,8,0,0,1,6.4,14.66L213,89.05a87.76,87.76,0,0,1,3,23v8h24a8,8,0,0,1,0,16H216ZM56,120H200v-8a72,72,0,0,0-144,0Zm64,95.54V136H56v8A72.08,72.08,0,0,0,120,215.54ZM200,144v-8H136v79.54A72.08,72.08,0,0,0,200,144Z"/></symbol>
+<symbol id="i-bell" viewBox="0 0 256 256"><path d="M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216ZM48,184c7.7-13.24,16-43.92,16-80a64,64,0,1,1,128,0c0,36.05,8.28,66.73,16,80Z"/></symbol>
+<symbol id="i-calendar-plus" viewBox="0 0 256 256"><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Zm-48-56a8,8,0,0,1-8,8H136v16a8,8,0,0,1-16,0V160H104a8,8,0,0,1,0-16h16V128a8,8,0,0,1,16,0v16h16A8,8,0,0,1,160,152Z"/></symbol>
+<symbol id="i-calendar-check" viewBox="0 0 256 256"><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Zm-38.34-85.66a8,8,0,0,1,0,11.32l-48,48a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L116,164.69l42.34-42.35A8,8,0,0,1,169.66,122.34Z"/></symbol>
+<symbol id="i-pencil-simple" viewBox="0 0 256 256"><path d="M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z"/></symbol>
+<symbol id="i-arrows-clockwise" viewBox="0 0 256 256"><path d="M224,48V96a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h28.69L182.06,73.37a79.56,79.56,0,0,0-56.13-23.43h-.45A79.52,79.52,0,0,0,69.59,72.71,8,8,0,0,1,58.41,61.27a96,96,0,0,1,135,.79L208,76.69V48a8,8,0,0,1,16,0ZM186.41,183.29a80,80,0,0,1-112.47-.66L59.31,168H88a8,8,0,0,0,0-16H40a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V179.31l14.63,14.63A95.43,95.43,0,0,0,130,222.06h.53a95.36,95.36,0,0,0,67.07-27.33,8,8,0,0,0-11.18-11.44Z"/></symbol>
 </svg>
 <main>
 <header>
   <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M4 16 5 3l8 6h6l8-6 1 13c3 16-27 16-24 0Z"/><g fill="#fff"><circle cx="11" cy="16" r="1.6"/><circle cx="21" cy="16" r="1.6"/><path d="M13 19h6l-3 3z"/></g></svg>Три миски</div>
-  <button class="pill" id="history" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-clock-counter-clockwise"/></svg> История</button>
+  <div class="tools">
+   <button class="pill" id="diet" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-fork-knife"/></svg> Рацион</button>
+   <button class="pill" id="history" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-clock-counter-clockwise"/></svg> История</button>
+  </div>
+  <button hidden id="bellBtn" class="pill" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-bell"/></svg> Напоминания</button>
 </header>
+<nav class="tabs" role="tablist" aria-label="Дневник питомца">
+ <button role="tab" id="showFeed" aria-selected="true" aria-controls="feed">Кормления</button>
+ <button role="tab" id="showVet" aria-selected="false" tabindex="-1" aria-controls="vet">Вакцинации и обработки<i id="healthDot" class="tab-dot" hidden></i></button>
+</nav>
 <p role="alert" id="notice"></p>
+<p id="healthNotice" role="alert"></p>
+<div id="feed" role="tabpanel" aria-labelledby="showFeed">
+<button id="dueHint" hidden><svg aria-hidden="true"><use href="#i-bell"/></svg> <span id="hintText"></span><svg aria-hidden="true"><use href="#i-caret-right"/></svg></button>
 <div class="row date-head">
   <div><h1 class="date-title" id="date"></h1><p id="subdate"></p></div>
   <div class="nav">
@@ -270,7 +484,32 @@ SOFTWARE. -->
 </section>
 <button class="action primary" id="add" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-plus"/></svg> Добавить кормление</button>
 <footer id="hint"></footer>
+</div>
+<section id="vet" role="tabpanel" aria-labelledby="showVet" hidden>
+ <h1 class="date-title">Мои вакцинации и обработки</h1>
+ <div id="upNext"></div>
+ <button class="action primary" id="newVisit" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-plus"/></svg> Добавить запись</button>
+ <div class="row"><h2 id="visitsHeading">Журнал</h2><span id="vCount" aria-live="polite"></span></div>
+ <div id="filters">
+  <label class="select"><select aria-label="Тип процедуры" id="kindFilter"><option value="">Все процедуры</option></select><svg aria-hidden="true"><use href="#i-caret-down"/></svg></label>
+  <label class="select"><select aria-label="Срок повтора" id="dueFilter">
+   <option value="">Все сроки</option><option value="soon">До 7 дней</option><option value="late">Срок прошёл</option><option value="future">Позже</option><option value="none">Без даты</option><option value="past">Повторено</option>
+  </select><svg aria-hidden="true"><use href="#i-caret-down"/></svg></label>
+ </div>
+ <ul id="visits" aria-labelledby="visitsHeading"></ul>
+ <div id="none" hidden><p></p><button id="resetFilters">Сбросить фильтры</button></div>
+ <footer>Записи хранятся только в этом браузере.</footer>
+</section>
 </main>
+<dialog id="menu" aria-labelledby="menuTitle" aria-describedby="menuIntro">
+ <form class="sheet" id="portions" novalidate>
+  <div class="row"><h2 id="menuTitle">Рацион на день</h2><button class="round close" type="button" aria-label="Закрыть без сохранения"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <p id="menuIntro">Порции повторяются каждый день. После кормления нажмите «Отметить» в расписании.</p>
+  <div class="servings"></div>
+  <p role="alert" id="menuError"></p>
+  <button type="submit" id="saveMenu" class="action primary">Сохранить рацион</button>
+ </form>
+</dialog>
 <dialog id="breakdown" aria-labelledby="foodTitle">
  <div class="sheet">
   <div class="row"><h2 id="foodTitle">Корм за день</h2><button class="round close" aria-label="Закрыть сводку"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
@@ -302,7 +541,7 @@ SOFTWARE. -->
   </div>
   <fieldset><legend>Тип корма</legend>
    <div class="types">
-    <label style="--tone:var(--blue)"><input type="radio" name="food" value="wet" required><span><svg aria-hidden="true"><use href="#i-drop"/></svg> Мягкий</span></label>
+    <label style="--tone:var(--blue)"><input type="radio" name="food" value="wet" required><span><svg aria-hidden="true"><use href="#i-drop"/></svg> Влажный</span></label>
     <label style="--tone:var(--lemon)"><input type="radio" name="food" value="dry"><span><svg aria-hidden="true"><use href="#i-grains"/></svg> Сухой</span></label>
     <label style="--tone:var(--mint)"><input type="radio" name="food" value="natural"><span><svg aria-hidden="true"><use href="#i-leaf"/></svg> Натуральный</span></label>
    </div>
@@ -313,6 +552,10 @@ SOFTWARE. -->
    <input id="grams" type="text" inputmode="decimal" autocomplete="off" placeholder="0" maxlength="9" required>
    <button type="button" class="round" id="plus" aria-label="Увеличить на 5 граммов"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
   </div>
+  <label class="save-portion" hidden>
+   <input id="remember" type="checkbox">
+   <span><span id="rememberLabel">Запомнить на каждый день</span><small id="rememberHint"></small></span>
+  </label>
   <p role="alert" id="error"></p>
   <div id="controls">
     <button type="submit" class="action primary" id="save">Сохранить</button>
@@ -323,6 +566,74 @@ SOFTWARE. -->
    <div class="row"><button type="button" class="action" id="keep">Оставить</button><button type="button" class="action" id="remove">Удалить</button></div>
   </div>
  </form>
+</dialog>
+<dialog id="visitEdit" aria-labelledby="visitTitle">
+ <form class="sheet" id="visitForm" novalidate>
+  <div class="row"><h2 id="visitTitle">Новая запись</h2><button class="round close" type="button" aria-label="Закрыть без сохранения"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="health-form">
+   <label>Процедура<span class="select"><select id="kind"></select><svg aria-hidden="true"><use href="#i-caret-down"/></svg></span></label>
+   <label id="subjectLabel">От чего вакцинация<input id="subject" type="text" placeholder="Например, от бешенства" maxlength="100" autocomplete="off"></label>
+   <label><span id="productCaption">Название вакцины</span><input id="product" type="text" placeholder="Введите название вручную" maxlength="120" autocomplete="off"></label>
+   <label>Дата процедуры<input id="given" type="date" required></label>
+   <div class="dosage">
+    <div><label for="dose">Доза</label><div class="dose-inputs"><input type="text" id="dose" placeholder="Доза" inputmode="decimal" maxlength="12" autocomplete="off">
+     <label class="select"><select id="unit" aria-label="Единица дозы"><option>мл</option><option>мг</option><option>г</option><option>табл.</option><option>кап.</option><option>доз.</option><option>пип.</option></select><svg aria-hidden="true"><use href="#i-caret-down"/></svg></label>
+    </div></div>
+    <label>Вес питомца<span class="select"><input type="text" inputmode="decimal" id="petWeight" maxlength="10" placeholder="Вес" autocomplete="off"><span class="gram-unit">кг</span></span></label>
+   </div>
+   <p class="muted">Доза и вес необязательны. Введите фактические значения, приложение не рассчитывает дозу.</p>
+   <div>
+    <label for="duration">Срок действия</label>
+    <div class="pair"><input id="duration" inputmode="numeric" maxlength="4" placeholder="Срок" autocomplete="off">
+     <label class="select"><select id="periodUnit" aria-label="Единица срока"><option value="days">Дни</option><option value="weeks">Недели</option><option value="months" selected>Месяцы</option><option value="years">Годы</option></select><svg aria-hidden="true"><use href="#i-caret-down"/></svg></label>
+    </div>
+   </div>
+   <div id="dueBox">
+    <div class="row"><label for="due">Следующая дата</label><button type="button" id="noDue">Без даты</button></div>
+    <span id="dueField"><input id="due" type="date"><span aria-hidden="true" id="duePlaceholder">Выбрать дату <svg aria-hidden="true"><use href="#i-calendar-check"/></svg></span></span>
+    <p class="muted" id="dueText" aria-live="polite"></p>
+   </div>
+  </div>
+  <p role="alert" id="visitError"></p>
+  <button class="action primary" type="submit" id="saveVisit">Сохранить запись</button>
+ </form>
+</dialog>
+<dialog id="visitInfo" aria-labelledby="visitName">
+ <div class="sheet">
+  <div class="row"><span id="kindBadge"></span><h2 id="kindTitle"></h2><button class="round close" aria-label="Закрыть запись"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <p class="wrap" id="visitName"></p><p id="visitSubject" class="muted wrap"></p>
+  <dl id="facts"></dl>
+  <p id="visitReminder" hidden></p>
+  <div id="visitActions">
+   <button class="action primary" id="renew"><svg aria-hidden="true"><use href="#i-arrows-clockwise"/></svg> Записать повтор</button>
+   <button class="action calendar" id="addCalendar"><svg aria-hidden="true"><use href="#i-calendar-plus"/></svg> Добавить в календарь</button>
+   <p class="muted" id="calendarHelp"></p>
+   <div class="options">
+    <button id="revise"><svg aria-hidden="true"><use href="#i-pencil-simple"/></svg> Изменить</button>
+    <button id="askDelete" class="danger"><svg aria-hidden="true"><use href="#i-trash"/></svg> Удалить</button>
+   </div>
+  </div>
+  <div id="deleteVisit" hidden>
+   <p>Удалить эту запись из журнала?</p>
+   <p class="muted">Если вы добавляли событие в календарь, удалите его там отдельно.</p>
+   <div class="row"><button class="action" id="cancelDelete">Оставить</button><button class="action danger" id="doDelete">Удалить</button></div>
+  </div>
+  <p id="detailError" role="alert"></p>
+ </div>
+</dialog>
+<dialog id="reminders" aria-labelledby="bellTitle">
+ <div class="sheet">
+  <div class="row"><h2 id="bellTitle">Напоминания</h2><button class="round close" aria-label="Закрыть напоминания"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <h3>За неделю до повтора</h3>
+  <p class="muted">За 7 дней до указанной даты на главном экране появится напоминание. Оно останется до записи повтора или изменения даты.</p>
+  <h3>В календаре телефона</h3>
+  <p class="muted">Откройте запись и нажмите «Добавить в календарь». Импортируйте событие и проверьте оповещения за неделю и в день повтора. Они работают и при закрытом сайте. При изменении даты обновите событие в календаре отдельно.</p>
+  <button id="exportAll" class="action calendar"><svg aria-hidden="true"><use href="#i-calendar-plus"/></svg> Все даты в календарь</button>
+  <h3>В браузере</h3>
+  <p class="muted">Уведомления доступны, пока сайт открыт. При следующем входе проверим пропущенные сроки.</p>
+  <button id="notify" class="action soft"><svg aria-hidden="true"><use href="#i-bell"/></svg> Включить уведомления</button>
+  <p id="notificationState" role="status"></p>
+ </div>
 </dialog>
 <script>
 'use strict';
@@ -335,7 +646,7 @@ const meals=[
   {id:'extra',name:'Перекус',icon:'cookie'}
 ];
 const plan=meals.slice(0,3);
-const foods={dry:'Сухой',wet:'Мягкий',natural:'Натуральный'};
+const foods={dry:'Сухой',wet:'Влажный',natural:'Натуральный'};
 const mealFor=id=>meals.find(m=>m.id===id);
 const pad=n=>String(n).padStart(2,'0');
 const dateKey=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-');
@@ -429,6 +740,121 @@ function currentMeal(day,now){
 function availableSlots(day,now,rows){
   return meals.filter(m=>!m.plan||((day<today||m.plan<=now)&&!rows.some(r=>r.slot===m.id)));
 }
+// A portion is a reusable suggestion, never an entry in the diary.
+const portionKey='tri-miski.portions.v1';
+const menu=$('#menu');
+let menuSnapshot;
+const isFood=f=>typeof f==='string'&&Object.hasOwn(foods,f);
+const gramsText=n=>n?String(n).replace('.',','):'';
+function gramsValue(value){
+  const n=value.trim().replace(',','.');
+  return /^\d{1,5}(\.\d)?$/.test(n)&&Number(n)>0?Number(n):null;
+}
+function initPortions(){
+  if(readRaw(portionKey)!==null)return;
+  const initial={};
+  // Seed once from the most recent complete entry for each scheduled meal.
+  try{
+    const days=Object.keys(localStorage).filter(k=>k.startsWith(prefix)).map(k=>k.slice(prefix.length))
+      .filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&k<=today).sort().reverse();
+    for(const key of days){
+      for(const {slot,food,grams} of load(key)){
+        if(slot!=='extra'&&food&&!initial[slot])initial[slot]={food,grams};
+      }
+      if(Object.keys(initial).length===3)break;
+    }
+  }catch{storageOff=true}
+  writeRaw(portionKey,initial);
+}
+function portions(){
+  const out={};
+  try{
+    const data=JSON.parse(readRaw(portionKey));
+    for(const m of plan){
+      const p=data?.[m.id];
+      if(isFood(p?.food)&&typeof p.grams==='number'&&gramsValue(String(p.grams)))out[m.id]={food:p.food,grams:p.grams};
+    }
+  }catch{migrationWarning='Проверьте порции в разделе «Рацион».'}
+  return out;
+}
+function setupMenu(){
+  menuSnapshot=readRaw(portionKey);
+  const saved=portions();
+  $('.servings').replaceChildren();
+  $('#menuError').textContent='';
+  for(const m of plan){
+    const row=document.createElement('div');
+    row.className='serving';
+    row.dataset.slot=m.id;
+    row.innerHTML='<div class="row"><span class="meal-icon '+m.id+'">'+icons(m.icon)+'</span><b>'+m.name+'</b><small>'+m.plan+'</small>'+
+      '<button class="clear-serving" type="button" aria-label="Очистить порцию, '+m.name+'">Очистить</button></div>'+
+      '<div class="serving-fields"><label class="select"><select aria-label="'+m.name+', тип корма"></select>'+icons('caret-down')+'</label>'+
+      '<label class="select"><input type="text" inputmode="decimal" autocomplete="off" maxlength="9" placeholder="Вес" aria-label="'+m.name+', вес в граммах"><span class="gram-unit">г</span></label></div>';
+    const food=row.querySelector('select'), grams=row.querySelector('input'),clear=row.querySelector('button');
+    food.add(new Option('Тип корма',''));
+    for(const type of ['wet','dry','natural'])food.add(new Option(foods[type],type));
+    const current=saved[m.id];
+    food.value=current?.food||'';
+    grams.value=gramsText(current?.grams);
+    function change(){clear.disabled=!food.value&&!grams.value;$('#menuError').textContent=''}
+    row.oninput=change;
+    clear.onclick=()=>{grams.value='';food.value='';change();food.focus()};
+    change();
+    $('.servings').append(row);
+  }
+  menu.showModal();
+  menu.scrollTop=0;
+}
+$('#diet').onclick=setupMenu;
+$('#portions').onsubmit=e=>{
+  e.preventDefault();
+  const err=$('#menuError'),next={};
+  if(menuSnapshot!==readRaw(portionKey)){
+    err.textContent='Рацион изменён в другой вкладке. Откройте его заново.';
+    return;
+  }
+  for(const row of $('.servings').children){
+    const food=row.querySelector('select'),g=row.querySelector('input'),slot=row.dataset.slot;
+    if(!food.value&&!g.value.trim())continue;
+    const grams=gramsValue(g.value);
+    if(!isFood(food.value)||!grams){
+      err.textContent=mealFor(slot).name+' — '+(!food.value?'выберите тип корма.':'укажите вес от 0,1 до 99 999,9 г.');
+      (!food.value?food:g).focus();
+      return;
+    }
+    next[slot]={food:food.value,grams};
+  }
+  writeRaw(portionKey,next);
+  menu.close();
+  go(today);
+};
+function showPortionChoice(){
+  const slot=$('#meal').value;
+  const current=draft.portions[slot];
+  const changed=current&&(form.elements.food.value!==current.food||gramsValue($('#grams').value)!==current.grams);
+  $('.save-portion').hidden=draft.day!==today||slot==='extra'||(current&&!changed);
+  $('#rememberLabel').textContent=current?'Обновить рацион':'Запомнить на каждый день';
+  $('#rememberHint').textContent=current?'Обычно — '+foods[current.food].toLowerCase()+' корм, '+pretty(current.grams)+' г.':'Сохраним тип корма и вес для этого приёма пищи.';
+}
+function fillPortion(){
+  const slot=$('#meal').value;
+  const current=draft.portions[slot];
+  const source=draft.record||(draft.day===today?current:null);
+  for(const radio of form.elements.food)radio.checked=radio.value===source?.food;
+  $('#grams').value=gramsText(source?.grams);
+  $('#remember').checked=!current;
+  showPortionChoice();
+}
+function quickMark(m,preset,day){
+  const now=new Date(),rows=load(day);
+  const current=portions()[m.id];
+  if(day!==dateKey(now)||m.plan>clock(now)||rows.some(r=>r.slot===m.id)||
+     damaged.has(day)||current?.food!==preset.food||current?.grams!==preset.grams)return tick(true);
+  writeRaw(prefix+day,[...rows,{id:m.id,slot:m.id,time:clock(now),food:preset.food,grams:preset.grams}]);
+  render();
+  $('#meals').children[plan.indexOf(m)].querySelector('button').focus({preventScroll:true});
+}
+
 function renderWeek(){
   const week=$('.week');
   const first=shift(selected,-((localDate(selected).getDay()+6)%7));
@@ -446,22 +872,35 @@ function renderWeek(){
     week.append(btn);
   });
 }
-function renderRow(m,record,now){
+function renderRow(m,record,now,preset){
+  const day=selected;
+  const portion=!record&&day===today&&preset;
   const li=document.createElement('li'),button=document.createElement('button');
   const future=selected===today&&m.plan>now;
   const current=currentMeal(selected,now)===m;
   button.className='meal';
   button.disabled=!record&&future;
-  const label=record?record.time+' · '+(foods[record.food]||'Тип не указан'):m.plan+' · '+(future?'По плану':'Нет отметки');
+  const label=portion?m.plan+' · '+foods[portion.food]+' · '+pretty(portion.grams)+' г':record?record.time+' · '+(foods[record.food]||'Тип не указан'):m.plan+' · '+(future?'По плану':'Нет отметки');
   const weight=record?(record.grams===null?'Без веса':pretty(record.grams)+' г'):'';
   button.setAttribute('aria-label',[record?'Изменить':future?'Запланировано':'Добавить',m.name,label,weight].join(' '));
   button.setAttribute('aria-haspopup','dialog');
   button.innerHTML='<span class="meal-icon '+m.id+'">'+icons(m.icon)+'</span>'+
-    '<span class="meal-info"><b>'+m.name+'</b><small>'+label+'</small></span>'+
+    '<span class="meal-info"><b>'+m.name+(record?'<i class="done">'+icons('check-circle')+'</i>':'')+'</b><small>'+label+'</small></span>'+
     (record?'<span class="weight">'+weight+'</span><i class="arrow">'+icons('caret-right')+'</i>':
     '<span class="round '+(current?'dark':'')+'">'+icons(future?'clock':'plus')+'</span>');
   button.onclick=()=>openEditor(m,record);
   li.append(button);
+  if(portion&&!future&&!damaged.has(day)){
+    li.className='with-portion';
+    button.querySelector('.round').remove();
+    button.setAttribute('aria-label','Изменить порцию перед отметкой, '+m.name+', '+label);
+    const quick=document.createElement('button');
+    quick.className='pill dark mark';
+    quick.textContent='Отметить';
+    quick.setAttribute('aria-label','Отметить '+m.name.toLowerCase()+', '+foods[portion.food].toLowerCase()+' корм, '+pretty(portion.grams)+' г');
+    quick.onclick=()=>quickMark(m,portion,day);
+    li.append(quick);
+  }
   $('#meals').append(li);
 }
 function render(){
@@ -484,11 +923,15 @@ function render(){
   const upcoming=plan.find(m=>m.plan>now);
   $('#next').textContent=isToday?(upcoming?'Далее в '+upcoming.plan:'Завтра в 08:00'):'';
   $('#meals').replaceChildren();
-  plan.forEach(m=>renderRow(m,rows.find(r=>r.slot===m.id),now));
+  const presets=portions();
+  plan.forEach(m=>renderRow(m,rows.find(r=>r.slot===m.id),now,presets[m.id]));
   extras.forEach(r=>renderRow(meals[3],r,now));
-  $('#hint').textContent=!count?'После кормления укажите тип корма и вес порции.':'Записи хранятся только в этом браузере.';
+  $('#hint').textContent=!isToday?'Записи хранятся только в этом браузере.':
+    $('#meals .mark')?'Нажмите на порцию, чтобы изменить её на сегодня.':
+    !Object.keys(presets).length?'Настройте порции на каждый день в разделе «Рацион».':'Записи хранятся только в этом браузере.';
   $('#notice').textContent=storageOff?'Хранилище недоступно. Новые отметки могут исчезнуть после перезагрузки.':
     damaged.has(selected)?'Данные этого дня повреждены. Видны только корректные записи.':migrationWarning;
+  renderVet();
   if(log.open)renderHistory();
   if($('#breakdown').open)renderBreakdown();
 }
@@ -556,7 +999,7 @@ function renderBreakdown(){
   $('#unknown').textContent=missing?'Записей без веса: '+missing+'. Добавьте вес в расписании, чтобы увидеть полную сумму.':count?'':'За этот день пока нет записей.';
 }
 $('#details').onclick=()=>{renderBreakdown();$('#breakdown').showModal()};
-for(const dlg of [log,edit,$('#breakdown')]){
+for(const dlg of document.querySelectorAll('dialog')){
   dlg.querySelector('.close').onclick=()=>dlg.close();
   dlg.addEventListener('click',e=>{
     if(e.target!==dlg)return;
@@ -576,7 +1019,7 @@ function openEditor(requested,record){
   const pick=requested||(current&&slots.includes(current)?current:day===today?meals[3]:slots[0]);
   if(record&&!rows.some(r=>r.id===record.id))return render();
   if(!record&&!slots.includes(pick))return render();
-  draft={day,record,raw:readRaw(prefix+day)};
+  draft={day,record,raw:readRaw(prefix+day),portions:portions()};
   form.reset();
   $('#error').textContent='';
   $('#editTitle').textContent=record?'Изменить кормление':'Новое кормление';
@@ -592,10 +1035,10 @@ function openEditor(requested,record){
   $('#time').value=record?.time||(day===today?now:pick.plan||'12:00');
   $('#time').max=day===today?now:'23:59';
   select.onchange=()=>{
+    if(!record)fillPortion();else showPortionChoice();
     if(day<today&&!record)$('#time').value=mealFor(select.value).plan||'12:00';
   };
-  if(record?.food)form.elements.food.value=record.food;
-  $('#grams').value=record?.grams?String(record.grams).replace('.',','):'';
+  fillPortion();
   $('#save').textContent=record?'Сохранить изменения':'Сохранить';
   $('#delete').hidden=!record;
   confirmMode(false);
@@ -611,10 +1054,11 @@ function adjust(by){
   const n=Number(field.value.replace(',','.'))||0;
   field.value=String(Math.min(99999.9,Math.max(0,Math.round((n+by)*10)/10))).replace('.',',');
   $('#error').textContent='';
+  showPortionChoice();
 }
 $('#minus').onclick=()=>adjust(-5);
 $('#plus').onclick=()=>adjust(5);
-form.oninput=()=>{$('#error').textContent=''};
+form.oninput=()=>{$('#error').textContent='';showPortionChoice()};
 function invalid(text,field){
   $('#error').textContent=text;
   field?.focus();
@@ -627,6 +1071,7 @@ function save(remove=false){
   if(raw!==readRaw(prefix+day))return invalid('Данные изменились в другой вкладке. Закройте форму и откройте её заново.');
   const needsBackup=damaged.has(day);
   const updated=rows.filter(r=>r.id!==record?.id);
+  let revisedPortions;
   if(!remove){
     const slot=$('#meal').value, time=$('#time').value, food=form.elements.food.value;
     const value=$('#grams').value.trim().replace(',','.'), grams=Number(value);
@@ -637,6 +1082,12 @@ function save(remove=false){
     if(!/^\d{1,5}(\.\d)?$/.test(value)||grams<=0)return invalid('Введите вес от 0,1 до 99 999,9 г. Например, 45 или 45,5.',$('#grams'));
     const id=slot==='extra'?(record?.slot==='extra'?record.id:'x-'+crypto.randomUUID()):slot;
     updated.push({id,slot,time,food,grams});
+    if(slot!=='extra'&&day===today&&!$('.save-portion').hidden&&$('#remember').checked){
+      revisedPortions=portions();
+      if(JSON.stringify(revisedPortions[slot])!==JSON.stringify(draft.portions[slot]))
+        return invalid('Рацион изменился в другой вкладке. Откройте форму заново.');
+      revisedPortions[slot]={food,grams};
+    }
   }
   if(needsBackup){
     // Keep a copy before replacing an unreadable record with the recoverable entries.
@@ -644,6 +1095,7 @@ function save(remove=false){
     catch{return invalid('Не удалось создать резервную копию. Освободите место в браузере.')}
   }
   writeRaw(prefix+day,updated);
+  if(revisedPortions)writeRaw(portionKey,revisedPortions);
   draft=null;
   edit.close();
   go(day);
@@ -651,6 +1103,423 @@ function save(remove=false){
 }
 form.onsubmit=e=>{e.preventDefault();if($('#confirm').hidden)save()};
 $('#remove').onclick=()=>save(true);
+// Procedures are independent of meal history. No dose is inferred from weight.
+const visitKey='tri-miski.visits.v1',notifyKey='tri-miski.alerts.v1';
+const kinds={
+  vaccine:{name:'Вакцинация',icon:'syringe',tone:'dinner'},
+  worms:{name:'Дегельминтизация',icon:'pill',tone:'breakfast'},
+  pests:{name:'Клещи и блохи',icon:'bug',tone:'lunch'}
+};
+const spans={days:['день','дня','дней'],weeks:['неделя','недели','недель'],months:['месяц','месяца','месяцев'],years:['год','года','лет']};
+const visitEdit=$('#visitEdit'),visitInfo=$('#visitInfo'),reminders=$('#reminders');
+let visits=[],invalidVisits=false,visitDraft=null,viewed=null,viewSnapshot=null;
+const safeDay=key=>typeof key==='string'&&/^\d{4}-\d\d-\d\d$/.test(key)&&dateKey(localDate(key))===key;
+const phrase=(n,words)=>n+' '+words[n%100>=11&&n%100<=14?2:n%10===1?0:[2,3,4].includes(n%10)?1:2];
+const dayGap=day=>Math.round((localDate(day)-localDate(today))/86400000);
+const numText=s=>s.trim().replace(',','.');
+const validAmount=s=>typeof s==='string'&&/^\d{1,7}(\.\d{1,5})?$/.test(s)&&Number(s)>0;
+const amount=s=>s.replace('.',',');
+function byInterval(day,n,unit){
+  if(!safeDay(day)||!Number.isInteger(n)||n<1||n>9999||!Object.hasOwn(spans,unit))return '';
+  const d=localDate(day);
+  if(unit==='days'||unit==='weeks')d.setDate(d.getDate()+n*(unit==='weeks'?7:1));
+  else{
+    const first=d.getDate();
+    d.setDate(1);
+    d.setMonth(d.getMonth()+n*(unit==='years'?12:1));
+    const last=new Date(d.getFullYear(),d.getMonth()+1,0,12).getDate();
+    d.setDate(Math.min(first,last));
+  }
+  return d.getFullYear()>9999?'':dateKey(d);
+}
+function readVisits(){
+  invalidVisits=false;
+  try{
+    const raw=readRaw(visitKey);
+    if(raw===null)return [];
+    const data=JSON.parse(raw);
+    if(!Array.isArray(data))throw Error();
+    const seen=new Set();
+    return data.filter(v=>{
+      const valid=v&&typeof v.dose==='string'&&typeof v.weight==='string'&&typeof v.due==='string'&&typeof v.id==='string'&&/^[a-z0-9-]+$/.test(v.id)&&!seen.has(v.id)&&
+        typeof v.kind==='string'&&Object.hasOwn(kinds,v.kind)&&typeof v.product==='string'&&typeof v.subject==='string'&&
+        (v.product||v.subject)&&safeDay(v.given)&&(!v.due||(safeDay(v.due)&&v.due>v.given))&&
+        (!v.dose||validAmount(v.dose))&&(!v.weight||validAmount(v.weight))&&typeof v.unit==='string'&&
+        (!v.interval||(Number.isInteger(v.interval)&&Object.hasOwn(spans,v.period)));
+      if(!valid)invalidVisits=true;else seen.add(v.id);
+      return valid;
+    }).sort((a,b)=>b.given.localeCompare(a.given));
+  }catch{invalidVisits=true;return []}
+}
+function titleFor(v){return v.product||v.subject}
+function badge(kind){
+  const k=kinds[kind];
+  return '<span class="meal-icon '+k.tone+'">'+icons(k.icon)+'</span>';
+}
+function series(v){
+  const text=(v.subject||v.product).toLowerCase().replace(/^от\s+/,'').replace(/\s+/g,' ').trim();
+  return v.kind+'|'+text;
+}
+function repeated(v){
+  return visits.some(r=>r.id!==v.id&&(r.previous===v.id||(r.given>v.given&&series(r)===series(v))));
+}
+function dueState(v){
+  if(repeated(v))return 'past';
+  if(!v.due)return 'none';
+  const days=dayGap(v.due);
+  return days<0?'late':days<=7?'soon':'future';
+}
+function activeVisits(){
+  return visits.filter(v=>v.due&&!repeated(v)).sort((a,b)=>a.due.localeCompare(b.due));
+}
+function dateHint(day){
+  const gap=dayGap(day);
+  if(gap<0)return 'Срок прошёл';
+  if(gap===0)return 'Сегодня';
+  if(gap===1)return 'Завтра';
+  return 'Через '+phrase(gap,spans.days);
+}
+function line(kind,text,className=''){
+  const el=document.createElement(kind);
+  el.textContent=text;
+  if(className)el.className=className;
+  return el;
+}
+const panels=[$('#feed'),$('#vet')],tabs=[$('#showFeed'),$('#showVet')];
+function tab(index){
+  panels.forEach((p,i)=>{
+    p.hidden=i!==index;
+    tabs[i].setAttribute('aria-selected',String(i===index));
+    tabs[i].tabIndex=i===index?0:-1;
+  });
+  $('.tools').hidden=index===1;
+  $('#bellBtn').hidden=index===0;
+  renderVet();
+  window.scrollTo(0,0);
+}
+tabs.forEach((btn,i)=>{
+  btn.onclick=()=>tab(i);
+  btn.onkeydown=e=>{
+    if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){
+      e.preventDefault();
+      const n=e.key==='Home'?0:e.key==='End'?1:1-i;
+      tab(n);tabs[n].focus();
+    }
+  };
+});
+for(const [id,k] of Object.entries(kinds)){
+  $('#kindFilter').add(new Option(k.name,id));
+  $('#kind').add(new Option(k.name,id));
+}
+function resetFilters(){
+  $('#kindFilter').value='';
+  $('#dueFilter').value='';
+}
+function renderVet(){
+  visits=readVisits();
+  const upcoming=activeVisits(),dueSoon=upcoming.filter(v=>dayGap(v.due)<=7);
+  $('#healthDot').hidden=!dueSoon.length;
+  $('#dueHint').hidden=!dueSoon.length;
+  $('#healthNotice').textContent=invalidVisits?'Не все записи удалось прочитать. Изменения приостановлены, чтобы не потерять данные.':'';
+  if(dueSoon.length){
+    const v=dueSoon[0];
+    $('#hintText').textContent=dueSoon.length>1?'Проверьте сроки процедур ('+dueSoon.length+')':titleFor(v)+' · '+shortDate(v.due)+' · '+dateHint(v.due).toLowerCase();
+    $('#dueHint').onclick=()=>{resetFilters();tab(1);if(dueSoon.length===1)showVisit(v.id)};
+  }
+  if(!$('#vet').hidden){
+    const box=$('#upNext');
+    box.replaceChildren();
+    const v=upcoming[0];
+    const card=document.createElement(v?'button':'div');
+    card.id='upcoming';
+    card.className='wrap'+(v?' '+dueState(v):'');
+    const tag=document.createElement('span');
+    tag.className='tag';
+    tag.innerHTML='<i class="circle">'+icons(v?'bell':'calendar-check')+'</i>';
+    tag.append(document.createTextNode(v?dateHint(v.due):'Напоминания'));
+    card.append(tag);
+    if(v){
+      tag.insertAdjacentHTML('beforeend','<i class="arrow">'+icons('arrow-up-right')+'</i>');
+      card.append(line('span',longDate(v.due),'date-title next-caption-date'),line('span',kinds[v.kind].name+' · '+titleFor(v),'next-caption'));
+      card.onclick=()=>showVisit(v.id);
+    }else{
+      card.append(line('p',visits.length?'Нет запланированных повторов. Укажите следующую дату в записи, чтобы получить напоминание.':'Запишите процедуру и укажите срок действия. За неделю до повтора здесь появится напоминание.','muted'));
+    }
+    box.append(card);
+    renderList();
+  }
+  if(reminders.open)notificationStatus();
+  alertDue(dueSoon);
+}
+function renderList(){
+  const kind=$('#kindFilter').value,filter=$('#dueFilter').value;
+  const shown=visits.filter(v=>(!kind||v.kind===kind)&&(!filter||dueState(v)===filter));
+  $('#vCount').textContent=shown.length+' из '+visits.length;
+  const list=$('#visits');
+  list.replaceChildren();
+  $('#none').hidden=!!shown.length;
+  $('#none p').textContent=!visits.length?'Пока нет записей':'По этим фильтрам записей нет';
+  $('#resetFilters').hidden=!kind&&!filter;
+  for(const v of shown){
+    const state=dueState(v),li=document.createElement('li'),button=document.createElement('button');
+    button.innerHTML=badge(v.kind)+'<span class="meal-info wrap"></span>'+icons('caret-right');
+    const info=button.querySelector('.meal-info');
+    info.append(line('b',titleFor(v)),line('small',[kinds[v.kind].name,v.product&&v.subject,v.dose&&amount(v.dose)+' '+v.unit].filter(Boolean).join(' · ')),
+      line('small','Проведено '+longDate(v.given)));
+    if(v.due||state==='past'){
+      const label=state==='past'?'Повторено':state==='late'?'Срок прошёл · '+longDate(v.due):'Повтор · '+longDate(v.due);
+      info.append(line('small',label,'when'+(['late','soon'].includes(state)?' attention':'')));
+    }
+    button.onclick=()=>showVisit(v.id);
+    button.setAttribute('aria-haspopup','dialog');
+    li.append(button);list.append(li);
+  }
+}
+$('#kindFilter').onchange=$('#dueFilter').onchange=renderList;
+$('#resetFilters').onclick=()=>{resetFilters();renderList()};
+function manageKind(){
+  const isVaccine=$('#kind').value==='vaccine';
+  $('#subjectLabel').hidden=!isVaccine;
+  $('#productCaption').textContent=isVaccine?'Название вакцины':'Название препарата';
+}
+function describeDue(){
+  const date=$('#due').value;
+  $('#duePlaceholder').hidden=!!date;
+  $('#noDue').hidden=!date&&!$('#duration').value;
+  if(!safeDay(date)){
+    $('#dueText').textContent='Укажите срок или выберите дату вручную.';
+    return;
+  }
+  const gap=dayGap(date);
+  $('#dueText').textContent=gap<0?'Эта дата уже прошла.':gap===0?'Дата повтора сегодня.':gap<=7?'До этой даты не больше недели. Напоминание появится сразу.':'Напомним с '+longDate(shift(date,-7))+'.';
+}
+function updateDue(){
+  $('#due').min=safeDay($('#given').value)?shift($('#given').value,1):'';
+  const n=$('#duration').value.trim();
+  if(n)$('#due').value=byInterval($('#given').value,Number(n),$('#periodUnit').value);
+  describeDue();
+}
+$('#kind').onchange=manageKind;
+$('#duration').oninput=()=>{if(!$('#duration').value.trim())$('#due').value='';updateDue()};
+$('#given').oninput=$('#periodUnit').onchange=updateDue;
+$('#due').oninput=describeDue;
+$('#noDue').onclick=()=>{$('#duration').value='';$('#due').value='';describeDue()};
+$('#visitForm').oninput=()=>{$('#visitError').textContent=''};
+function startVisit(old=null,renew=false){
+  const snapshot=readRaw(visitKey);
+  if(old&&snapshot!==viewSnapshot)return detailError();
+  if(visitInfo.open)visitInfo.close();
+  visitDraft={old,renew,snapshot};
+  $('#visitForm').reset();
+  $('#visitError').textContent='';
+  $('#visitTitle').textContent=renew?'Повтор процедуры':old?'Изменить запись':'Новая запись';
+  $('#kind').value=old?.kind||$('#kindFilter').value||'vaccine';
+  $('#kind').disabled=renew;
+  manageKind();
+  $('#product').value=old?.product||'';
+  $('#subject').value=old?.subject||'';
+  $('#given').max=today;
+  $('#given').value=old&&!renew?old.given:today;
+  $('#duration').value=old?.interval||'';
+  $('#periodUnit').value=old?.period||'months';
+  $('#unit').value=old?.unit||'мл';
+  $('#dose').value=old&&!renew?amount(old.dose):'';
+  $('#petWeight').value=old&&!renew?amount(old.weight):'';
+  updateDue();
+  if(old&&!renew)$('#due').value=old.due||'';
+  describeDue();
+  visitEdit.showModal();
+  visitEdit.scrollTop=0;
+}
+$('#newVisit').onclick=()=>startVisit();
+function visitFail(text,id){
+  $('#visitError').textContent=text;
+  if(id)$(id).focus();
+  $('#visitError').scrollIntoView({block:'nearest'});
+}
+$('#visitForm').onsubmit=e=>{
+  e.preventDefault();
+  if(!visitDraft||!visitEdit.open)return;
+  const {old,renew,snapshot}=visitDraft;
+  if(invalidVisits||snapshot!==readRaw(visitKey))return visitFail('Журнал изменился или недоступен. Откройте его заново.');
+  const kind=$('#kind').value,product=$('#product').value.trim();
+  const subject=kind==='vaccine'?$('#subject').value.trim():'';
+  const given=$('#given').value, due=$('#due').value;
+  const dose=numText($('#dose').value),weight=numText($('#petWeight').value);
+  const unit=$('#unit').value,period=$('#periodUnit').value;
+  const duration=$('#duration').value.trim(),interval=Number(duration);
+  if(!subject&&!product)return visitFail(kind==='vaccine'?'Введите название вакцины или укажите, от чего прививка.':'Введите название препарата.','#product');
+  if(!safeDay(given)||given>dateKey(new Date())||given<'1900-01-01')return visitFail('Выберите дату уже проведённой процедуры.','#given');
+  if(renew&&given<=old.given)return visitFail('Дата повтора должна быть позже предыдущей процедуры.','#given');
+  if(dose&&!validAmount(dose))return visitFail('Укажите положительную дозу или оставьте поле пустым.','#dose');
+  if(weight&&!validAmount(weight))return visitFail('Укажите вес больше нуля или оставьте поле пустым.','#petWeight');
+  if(duration&&(!/^\d{1,4}$/.test(duration)||!byInterval(given,interval,period)))return visitFail('Укажите целый положительный срок.','#duration');
+  if((duration&&!due)||(due&&(!safeDay(due)||due<=given)))return visitFail('Следующая дата должна быть позже даты процедуры.','#due');
+  const id=old&&!renew?old.id:crypto.randomUUID();
+  const previous=renew?old.id:old?.previous||'';
+  const row={id,kind,product,subject,given,dose,unit,weight,interval,period,due,previous,revision:Date.now()};
+  const other=visits.filter(v=>v.id!==id);
+  if(other.some(r=>r.given===given&&series(r)===series(row)&&r.product.toLowerCase()===product.toLowerCase()))
+    return visitFail('Эта процедура уже записана на выбранную дату. Откройте её в журнале.');
+  if(other.some(r=>(r.id===previous&&r.given>=given)||(r.previous===id&&r.given<=given)))
+    return visitFail('Проверьте порядок дат в этой серии процедур.','#given');
+  writeRaw(visitKey,[row,...other]);
+  visitDraft=null;
+  visitEdit.close();
+  resetFilters();
+  render();
+  showVisit(id);
+};
+function detailError(){$('#detailError').textContent='Запись изменилась. Закройте окно и откройте её заново.'}
+function showVisit(id){
+  const v=visits.find(r=>r.id===id);
+  if(!v)return;
+  viewed=v;
+  viewSnapshot=readRaw(visitKey);
+  $('#kindBadge').innerHTML=badge(v.kind);
+  $('#kindTitle').textContent=kinds[v.kind].name;
+  $('#visitName').textContent=titleFor(v);
+  $('#visitSubject').textContent=v.product&&v.subject?v.subject:'';
+  $('#visitSubject').hidden=!v.product||!v.subject;
+  const facts=$('#facts');
+  facts.replaceChildren();
+  const fact=(name,value)=>{
+    const div=document.createElement('div');
+    div.append(line('dt',name),line('dd',value));facts.append(div);
+  };
+  fact('Дата процедуры',longDate(v.given));
+  if(v.dose)fact('Доза',amount(v.dose)+' '+v.unit);
+  if(v.weight)fact('Вес питомца',amount(v.weight)+' кг');
+  if(v.interval)fact('Срок действия',phrase(v.interval,spans[v.period]));
+  const past=repeated(v);
+  if(past)fact('Статус','Повторено');
+  else fact('Следующая дата',v.due?longDate(v.due):'Не указана');
+  const message=$('#visitReminder');
+  message.hidden=!v.due||past;
+  if(!message.hidden)message.textContent=dayGap(v.due)>7?'Напоминание с '+longDate(shift(v.due,-7)):dateHint(v.due);
+  $('#addCalendar').hidden=!v.due||past||v.due<today;
+  $('#calendarHelp').hidden=$('#addCalendar').hidden;
+  $('#calendarHelp').textContent='Импортируйте событие, чтобы получить напоминание даже при закрытом сайте.';
+  $('#renew').hidden=past||v.given>=today;
+  $('#detailError').textContent=storageOff?'Запись может исчезнуть после обновления страницы.':'';
+  deleteVisitMode(false);
+  visitInfo.showModal();
+  visitInfo.scrollTop=0;
+}
+$('#revise').onclick=()=>startVisit(viewed);
+$('#renew').onclick=()=>startVisit(viewed,true);
+function deleteVisitMode(active){
+  $('#visitActions').hidden=active;$('#deleteVisit').hidden=!active;
+  if(active)$('#cancelDelete').focus();
+}
+$('#askDelete').onclick=()=>deleteVisitMode(true);
+$('#cancelDelete').onclick=()=>deleteVisitMode(false);
+$('#doDelete').onclick=()=>{
+  if(!viewed||!visitInfo.open)return;
+  if(viewSnapshot!==readRaw(visitKey)||invalidVisits)return detailError();
+  const rest=visits.filter(r=>r.id!==viewed.id).map(r=>r.previous===viewed.id?{...r,previous:viewed.previous||''}:r);
+  writeRaw(visitKey,rest);
+  visitInfo.close();viewed=null;
+  render();
+};
+
+// Local calendar files let the device own reminders after this page closes.
+function icsEscape(s){
+  return s.replace(/\\/g,'\\\\').replace(/[\r\n]+/g,'\\n').replace(/[,;]/g,'\\$&');
+}
+function fold(line){
+  let text='',size=0;
+  const encoder=new TextEncoder();
+  for(const c of line){
+    const n=encoder.encode(c).length;
+    if(size+n>75){text+='\r\n ';size=1}
+    text+=c;size+=n;
+  }
+  return text;
+}
+function calendarText(rows){
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Tri Miski//Pet Care//RU','CALSCALE:GREGORIAN'];
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+  for(const v of rows){
+    const name=icsEscape(kinds[v.kind].name+' — '+titleFor(v)+(v.subject&&v.product?' ('+v.subject+')':''));
+    const date=v.due.replace(/-/g,'');
+    lines.push('BEGIN:VEVENT','UID:'+v.id+'@tri-miski.artexxik.github.io','DTSTAMP:'+stamp,
+      'DTSTART:'+date+'T100000','DTEND:'+date+'T103000','SUMMARY:'+name,
+      'DESCRIPTION:'+icsEscape('Три миски. Предыдущая процедура — '+longDate(v.given)+'. Дата повтора указана владельцем.'));
+    for(const trigger of ['-P7D','PT0S']){
+      lines.push('BEGIN:VALARM','TRIGGER:'+trigger,'ACTION:DISPLAY','DESCRIPTION:'+name,'END:VALARM');
+    }
+    lines.push('END:VEVENT');
+  }
+  lines.push('END:VCALENDAR');
+  return lines.map(fold).join('\r\n')+'\r\n';
+}
+function exportCalendar(rows){
+  if(!rows.length)return;
+  const link=document.createElement('a');
+  const url=URL.createObjectURL(new Blob([calendarText(rows)],{type:'text/calendar;charset=utf-8'}));
+  link.href=url;
+  link.download='tri-miski-'+(rows.length===1?rows[0].due:'calendar')+'.ics';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+$('#addCalendar').onclick=()=>{
+  if(viewSnapshot!==readRaw(visitKey))return detailError();
+  exportCalendar([viewed]);
+  $('#calendarHelp').textContent='Откройте файл .ics в календаре и проверьте оповещения. Время события — 10:00 по местному времени.';
+};
+$('#exportAll').onclick=()=>exportCalendar(activeVisits().filter(v=>v.due>=today));
+let notifyMessage='';
+function canNotify(){
+  return window.isSecureContext&&'Notification' in window&&typeof Notification.requestPermission==='function';
+}
+function alertsEnabled(){return canNotify()&&Notification.permission==='granted'&&readRaw(notifyKey)==='true'}
+function notificationStatus(){
+  $('#exportAll').hidden=!activeVisits().some(v=>v.due>=today);
+  const button=$('#notify');
+  button.hidden=!canNotify()||Notification.permission==='denied';
+  button.textContent=alertsEnabled()?'Отключить уведомления':'Включить уведомления';
+  $('#notificationState').textContent=notifyMessage||(!canNotify()?'Здесь уведомления браузера недоступны. Используйте календарь.':
+    Notification.permission==='denied'?'Уведомления запрещены в настройках сайта. Используйте календарь или измените разрешение в браузере.':
+    alertsEnabled()?'Включены для этого браузера.':'Уведомления браузера выключены.');
+}
+function alertDue(rows){
+  if(!alertsEnabled())return;
+  for(const v of rows){
+    const phase=dayGap(v.due)>0?'week':'due';
+    const key='tri-miski.notified.'+v.id;
+    const marker=v.due+'/'+phase;
+    if(readRaw(key)===JSON.stringify(marker))continue;
+    try{
+      const n=new Notification('Три миски · '+dateHint(v.due),{
+        body:kinds[v.kind].name+' — '+titleFor(v)+'. '+longDate(v.due),tag:key
+      });
+      n.onclick=()=>{window.focus();if(!document.querySelector('dialog[open]')){resetFilters();tab(1);showVisit(v.id)}n.close()};
+      writeRaw(key,marker);
+    }catch{
+      notifyMessage='Этот браузер не поддерживает отправку уведомлений из вкладки. Добавьте даты в календарь.';
+      writeRaw(notifyKey,false);
+      if(reminders.open)notificationStatus();
+      break;
+    }
+  }
+}
+$('#bellBtn').onclick=()=>{notificationStatus();reminders.showModal()};
+$('#notify').onclick=async()=>{
+  notifyMessage='';
+  if(alertsEnabled())writeRaw(notifyKey,false);
+  else if(canNotify()){
+    try{
+      const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+      writeRaw(notifyKey,permission==='granted');
+    }catch{notifyMessage='Не удалось включить уведомления. Используйте календарь.'}
+  }
+  renderVet();
+  notificationStatus();
+};
+
 let previousPeriod=currentMeal(today,clock(new Date()));
 function tick(force=false){
   const now=new Date(),nextDay=dateKey(now),nowTime=clock(now);
@@ -663,10 +1532,11 @@ function tick(force=false){
   previousPeriod=currentMeal(today,nowTime);
   render();
 }
-window.addEventListener('storage',e=>{if(!e.key||e.key.startsWith(prefix))tick(true)});
+window.addEventListener('storage',e=>{if(!e.key||e.key===visitKey||e.key===notifyKey||e.key===portionKey||e.key.startsWith(prefix))tick(true)});
 window.addEventListener('pageshow',()=>tick(true));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick(true)});
 importLegacy();
+initPortions();
 render();
 setInterval(tick,1000);
 
